@@ -1,0 +1,53 @@
+{
+  "version": 1, "group": "EP001-G01",
+  "sources": {
+    "board": {"kind": "shot", "location": "EP001.json / EP001-G01", "detail": "固定双人中景，越肩拍罗青，再切吕姨听完话。灯始终由吕姨右手提着。"},
+    "events": {"kind": "script", "location": "screenplay.json v1 / SC01 / E01–E05", "detail": "先误以为来借灯，后听清邀请。罗青没接灯。"},
+    "roles": {"kind": "character", "location": "screenplay.json v1 / characters", "detail": "吕姨帮人时把事情说得轻巧，罗青有事相求时尾音稍扬。"}
+  },
+  "context": {
+    "audience": "先跟着吕姨误解罗青的来意，再看见一份没能当即答应的邀请。",
+    "withhold": "暂时不知道吕姨会不会去。",
+    "cast": {
+      "吕姨": {"believes": "起初以为罗青要借灯", "baseline": "乐于助人，怕给别人添麻烦", "basis": ["events", "roles"]},
+      "罗青": {"objective": "让吕姨去吃饭", "subtext": "把邀请说成请她帮忙，免得她客气", "basis": ["events"]}
+    },
+    "basis": ["events", "roles"]
+  },
+  "locks": {"duration": 12, "aspectRatio": "16:9", "invariants": ["吕姨画左，罗青画右。", "灯不易手。"], "basis": ["board"]},
+  "shots": [
+    {
+      "id": "EP001-S01", "window": [0, 5.8], "frame": "走廊一侧平视固定双人中景，门框分开两人。",
+      "entry": "门开一线，吕姨右手持灯。", "exit": "灯停在两人之间，罗青没接。",
+      "beats": [
+        {
+          "window": [0, 3.4], "trigger": "吕姨左手拉开门，罗青看向应急灯。", "focus": "使误会成立。", "basis": ["board", "events"],
+          "signals": [{"subject": "吕姨", "dimension": "gaze", "action": "enhance", "why": "让误会有可读的依据。", "cue": "视线顺着罗青的目光落到自己手里的灯上，心声响起时嘴唇自然合拢。"}],
+          "lines": [{"speaker": "吕姨", "text": "来借灯的吧。", "language": "Chinese", "source": "inner", "route": "unresolved", "window": [1.8, 3.2], "action": "enhance", "why": "区分心里猜测和当面询问。", "delivery": {"tone": "随口一想，尾字轻落，不等对方回答。"}}]
+        },
+        {
+          "window": [3.4, 5.8], "trigger": "心声结束。", "focus": "主动让出灯。", "basis": ["board", "events", "roles"],
+          "signals": [{"subject": "吕姨", "dimension": "gesture", "action": "keep", "cue": "开口时把右手的灯递到门口，保持握住。"}],
+          "lines": [{"speaker": "吕姨", "text": "拿去吧，我这就睡了。", "language": "Chinese", "source": "onscreen", "route": "sync", "window": [3.6, 5.6], "action": "enhance", "why": "吕姨想让对方放心拿走。", "delivery": {"pace": "两小句贴着说，后半句轻快带过。"}}]
+        }
+      ]
+    },
+    {
+      "id": "EP001-S02", "window": [5.8, 8.1], "cameraRef": "C0302", "frame": "固定越肩胸上景，吕姨的虚肩在左下，焦点在罗青眼睛。",
+      "entry": "罗青眼睛仍向下。", "exit": "罗青抬眼向左看着吕姨，邀请尚未说完。",
+      "beats": [{
+        "window": [5.8, 8.1], "trigger": "灯递到跟前。", "focus": "把邀请说成求帮忙。", "basis": ["board", "events", "roles"],
+        "signals": [{"subject": "罗青", "dimension": "gaze", "action": "keep", "cue": "从画面下方抬眼朝左上看吕姨，视线落定后开口。"}],
+        "lines": [{"speaker": "罗青", "text": "姨，我饺子煮多了，您过来帮我吃点儿呗。", "language": "Chinese", "source": "onscreen", "route": "sync", "window": [6.1, 10.8], "action": "enhance", "why": "邀请要听起来是商量。", "delivery": {"stress": "帮我", "ending": "呗字向上轻挑", "sync": "后半句切到听者，保持同一人连续发声。"}}]
+      }]
+    },
+    {
+      "id": "EP001-S03", "window": [8.1, 12], "frame": "平视固定胸上近景，吕姨画左，右侧留白，灯把在下沿。",
+      "entry": "吕姨望着罗青。", "exit": "她没有回答，右手仍然提着灯。",
+      "beats": [{
+        "window": [8.1, 12], "trigger": "罗青在画外说完邀请。", "focus": "留出还没想好怎么回答的停顿。", "basis": ["board", "events"],
+        "signals": [{"subject": "吕姨", "dimension": "reaction", "action": "enhance", "why": "听到邀请才发现自己猜错了，反应不能抢在话前。", "cue": "听见“帮我”才抬起眉峰。尾音落下后没有接话，右手仍停在原处。"}]
+      }]
+    }
+  ]
+}

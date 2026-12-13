@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "单集文字分镜 · 资产提取前",
+  "type": "object", "additionalProperties": false,
+  "required": ["scriptRevision", "episode", "aspectRatio", "groups"],
+  "properties": {
+    "scriptRevision": {"$ref": "#/$defs/text"},
+    "episode": {"type": "string", "pattern": "^EP[0-9]+$"},
+    "aspectRatio": {"type": "string", "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"},
+    "style": {"$ref": "#/$defs/text"},
+    "groups": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/group"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"},
+    "window": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "number", "minimum": 0, "maximum": 15}
+    },
+    "states": {
+      "type": "object", "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {"$ref": "#/$defs/text"}
+    },
+    "group": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "duration", "shots"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "duration": {"type": "integer", "minimum": 5, "maximum": 15},
+        "invariants": {"type": "array", "items": {"$ref": "#/$defs/text"}},
+        "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}},
+        "lines": {"type": "array", "items": {"$ref": "#/$defs/line"}}
+      }
+    },
+    "line": {
+      "type": "object", "additionalProperties": false,
+      "required": ["event", "window"],
+      "properties": {
+        "event": {"$ref": "#/$defs/id"},
+        "window": {"$ref": "#/$defs/window"},
+        "source": {"enum": ["onscreen", "offscreen", "inner", "narration", "device", "system"]},
+        "overlap": {"$ref": "#/$defs/text", "description": "与前句重叠时的依据"}
+      }
+    },
+    "shot": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "window", "events", "purpose", "frame", "camera", "entry", "action", "exit", "cast", "showPlace", "props"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "window": {"$ref": "#/$defs/window"},
+        "events": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/id"}},
+        "purpose": {"$ref": "#/$defs/text"},
+        "frame": {"$ref": "#/$defs/text"},
+        "camera": {"$ref": "#/$defs/text"},
+        "cameraRef": {"type": "string", "pattern": "^C[0-9]{4}$"},
+        "entry": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/text"},
+        "exit": {"$ref": "#/$defs/text"},
+        "light": {"$ref": "#/$defs/text"},
+        "sound": {"$ref": "#/$defs/text"},
+        "transition": {"$ref": "#/$defs/text"},
+        "cast": {"$ref": "#/$defs/states"},
+        "showPlace": {"type": "boolean"},
+        "props": {"$ref": "#/$defs/states"}
+      }
+    }
+  }
+}

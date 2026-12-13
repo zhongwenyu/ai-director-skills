@@ -1,0 +1,29 @@
+# 剧本格式和版本
+
+以[全剧本 Schema](screenplay.schema.json)为准。可对照[小说样本](../../examples/novel.md)和[改编结构稿](../../examples/screenplay.json)。所有路径相对作品目录，技能目录只存方法和工具。
+
+- `title` 是片名，`source` 写具体小说/剧本版本、采用的修订，`revision` 是本次改编稿版本。换稿必须换版本。可用 `premise` 和 `constraints` 简记全剧承诺、指定风格、必须保留的原句或禁止项。不要放凭据、会话全文和废案。
+- `characters` 用稳定称呼作键，记录 `identity`。普通角色默认 person，群像用 group，只有声音的旁白或播报用 voice，其余用 other。出镜角色的内心声仍用本名。按需填 `baseline`、`relationships`、`speech`（措辞习惯）和 `voice`（音区、质感、节奏、口音等声音方向）。没有依据的部分留空缺，不假造已生成的音色。
+- `scenes` 按播放顺序。场号 `id` 如 SC01，`origin` 对应原文位置或已确认的创作补充，`space/place/time` 为内外、地点、时间。用 `entry/exit` 记录会影响后续的进入与退出状态，包括信息差、时空、物件和关系。只写会影响这场的事实。
+- `events` 按发生或起句顺序。每次独立的动作、发声、声音事实或可读文字各占一个事件。事件 `id` 全剧唯一，如 B012。同一句话说两遍仍有两个编号。合并或拆分时给新事件新编号，不能靠重新排序旧号掩盖语义变化。
+
+| kind | text 写什么 |
+|---|---|
+| action | 可见行为及其必要结果，阅读稿以 △ 标记 |
+| sfx / text | 非台词声音 / 观众必须读到的画面文字 |
+| dialogue | 现场正常交谈，取景由分镜决定 |
+| offscreen | 明确规定为画外的人声，如门外喊话 |
+| inner / narration | 角色内心 OS / 叙述旁白 VO |
+| device / system | 设备内人声或播报 / 设定中的系统声 |
+
+所有发声事件必须有 `speaker`（角色键）与 `language`（例如 Chinese），可写 `to`。可念的文字只在 `text` 中保存一次。确需表演提示时填 `direction`，阅读稿显示为括注。没有发声的停顿写 action 或合并在相应行为里。
+
+关键事件可写 `performance`，用 `role` 指明行为人或反应者。按需选择 objective、knows、believes、relationship、trueEmotion、surfaceEmotion、subtext、transition、speechIntent、intensity、audience、withhold。对方的独立反应若承担新信息，用新的动作事件承接。阅读稿只呈现可拍内容，结构稿保留完整意图。
+
+从独立技能目录执行，校验失败时先修源稿。省略 `--out` 可在终端预览。工具只检查结构并渲染，不代写剧本。
+
+```bash
+python3 -B screenplay/scripts/script.py examples/screenplay.json --out /tmp/短剧样例/script.md
+```
+
+作者直接改动阅读稿时，先把修改合回结构稿并更新 revision，再重新导出。别用过期结构稿覆盖作者的修订。版本号由作者或负责编剧的 Agent 维护，工具不能发现版本号未更新的文字变动。

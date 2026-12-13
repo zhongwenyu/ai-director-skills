@@ -1,0 +1,38 @@
+{
+  "title": "正好缺一碟",
+  "revision": "v1",
+  "source": "novel.md · 两段全文",
+  "premise": "停电夜，邻居用一碟醋给了年长邻居一个答应赴约的台阶。",
+  "characters": {
+    "吕姨": {
+      "identity": "楼里年长的住户", "kind": "person",
+      "relationships": "罗青的对门邻居",
+      "baseline": "肯帮忙，自己受人照顾时却总想还点什么。",
+      "speech": "常把客气话省成一句家常的安排。", "voice": "中低音，温和，句尾落得实。"
+    },
+    "罗青": {
+      "identity": "住在吕姨对面的年轻邻居", "kind": "person",
+      "speech": "叫人先喊姨，有事相求时尾音轻轻扬起。", "voice": "中音偏亮，连读自然。"
+    }
+  },
+  "scenes": [
+    {
+      "id": "SC01", "origin": "novel.md · 第1至2段", "place": "吕姨家门口", "space": "内", "time": "夜，楼里停电",
+      "entry": "吕姨在屋里提着亮灯，罗青在楼道门外。",
+      "exit": "门开着，罗青在门外替吕姨照向屋里，吕姨转身去拿醋。",
+      "events": [
+        {"id": "E01", "kind": "action", "text": "吕姨左手开门，右手提着应急灯。罗青的目光落在灯上。"},
+        {"id": "E02", "kind": "inner", "speaker": "吕姨", "language": "Chinese", "text": "来借灯的吧。", "performance": {"role": "吕姨", "believes": "罗青没灯用。", "withhold": "罗青还没说出来意。"}},
+        {"id": "E03", "kind": "dialogue", "speaker": "吕姨", "to": "罗青", "language": "Chinese", "text": "拿去吧，我这就睡了。", "direction": "把灯递到门口。"},
+        {"id": "E04", "kind": "dialogue", "speaker": "罗青", "to": "吕姨", "language": "Chinese", "text": "姨，我饺子煮多了，您过来帮我吃点儿呗。", "direction": "没接灯，先看吕姨的脸。", "performance": {"role": "罗青", "objective": "请吕姨来吃饭。", "speechIntent": "说成请她帮忙，让她好答应。"}},
+        {"id": "E05", "kind": "action", "text": "吕姨望着罗青，提灯的手悬在门口。"},
+        {"id": "E06", "kind": "dialogue", "speaker": "吕姨", "to": "罗青", "language": "Chinese", "text": "你家……有醋吗？", "performance": {"role": "吕姨", "trueEmotion": "想去，又觉得空手去不合适。", "surfaceEmotion": "随口问调料。", "subtext": "让我也带点什么。"}},
+        {"id": "E07", "kind": "action", "text": "罗青下巴刚往下一点，看到吕姨仍攥着灯把，又停住了。"},
+        {"id": "E08", "kind": "dialogue", "speaker": "罗青", "to": "吕姨", "language": "Chinese", "text": "哎呀，正好缺一碟。", "direction": "抬眼带笑。", "performance": {"role": "罗青", "transition": "从要照实回答到听懂她的难处。", "speechIntent": "让她有件能帮上忙的事。"}},
+        {"id": "E09", "kind": "dialogue", "speaker": "吕姨", "to": "罗青", "language": "Chinese", "text": "那你帮我照着点儿。"},
+        {"id": "E10", "kind": "action", "text": "罗青左手托稳灯底，吕姨才松开提把。"},
+        {"id": "E11", "kind": "dialogue", "speaker": "吕姨", "to": "罗青", "language": "Chinese", "text": "我去拿。", "direction": "话落转身，罗青把灯往屋里送了送。"}
+      ]
+    }
+  ]
+}

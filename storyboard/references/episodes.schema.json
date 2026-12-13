@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "按剧本事件划分全剧",
+  "type": "object", "additionalProperties": false,
+  "required": ["scriptRevision", "episodes"],
+  "properties": {
+    "scriptRevision": {"$ref": "#/$defs/text"},
+    "episodes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "title", "from", "to", "summary", "entry", "exit"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^EP[0-9]+$"},
+          "title": {"$ref": "#/$defs/text"},
+          "from": {"$ref": "#/$defs/text"},
+          "to": {"$ref": "#/$defs/text"},
+          "summary": {"$ref": "#/$defs/text"},
+          "entry": {"$ref": "#/$defs/text"},
+          "exit": {"$ref": "#/$defs/text"},
+          "estimatedSeconds": {"type": "number", "exclusiveMinimum": 0},
+          "aspectRatio": {"type": "string", "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"}
+        }
+      }
+    }
+  },
+  "$defs": {"text": {"type": "string", "pattern": "\\S"}}
+}

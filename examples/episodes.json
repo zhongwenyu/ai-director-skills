@@ -1,0 +1,19 @@
+{
+  "scriptRevision": "v1",
+  "episodes": [
+    {
+      "id": "EP001", "title": "灯递出去，没人接", "from": "E01", "to": "E05",
+      "summary": "吕姨误以为罗青来借灯，等来的却是一顿晚饭的邀请。",
+      "entry": "楼里停电，吕姨持灯准备开门。",
+      "exit": "吕姨仍提着灯，没答应也没拒绝。",
+      "estimatedSeconds": 12, "aspectRatio": "16:9"
+    },
+    {
+      "id": "EP002", "title": "正好缺一碟", "from": "E06", "to": "E11",
+      "summary": "罗青听懂吕姨为什么问醋，替她照向屋里，让她能带着醋来吃饭。",
+      "entry": "门仍开着，吕姨提灯的手悬在两人中间。",
+      "exit": "罗青接过灯，吕姨转身去拿醋。",
+      "estimatedSeconds": 14, "aspectRatio": "16:9"
+    }
+  ]
+}

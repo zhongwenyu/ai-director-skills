@@ -1,0 +1,232 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "H3 单生成组上下文增强方案",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "group", "sources", "context", "locks", "shots"],
+  "properties": {
+    "version": {"const": 1},
+    "group": {"$ref": "#/$defs/text", "description": "上游镜头或生成组定位符"},
+    "sources": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {"$ref": "#/$defs/text"},
+      "additionalProperties": {"$ref": "#/$defs/source"}
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["audience", "basis"],
+      "properties": {
+        "story": {"$ref": "#/$defs/text"},
+        "episode": {"$ref": "#/$defs/text"},
+        "scene": {"$ref": "#/$defs/text"},
+        "audience": {"$ref": "#/$defs/text", "description": "本段要让观众读到的变化或持续状态"},
+        "withhold": {"$ref": "#/$defs/text"},
+        "previous": {"$ref": "#/$defs/text"},
+        "next": {"$ref": "#/$defs/text"},
+        "cast": {
+          "type": "object",
+          "propertyNames": {"$ref": "#/$defs/text"},
+          "additionalProperties": {"$ref": "#/$defs/role"}
+        },
+        "basis": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "locks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["duration", "aspectRatio", "basis"],
+      "properties": {
+        "duration": {"type": "integer", "minimum": 5, "maximum": 15},
+        "aspectRatio": {"$ref": "#/$defs/text"},
+        "style": {"$ref": "#/$defs/text"},
+        "references": {"$ref": "#/$defs/refs", "description": "已有序素材的来源键，按真实顺序"},
+        "invariants": {"$ref": "#/$defs/strings"},
+        "prohibitions": {"$ref": "#/$defs/strings"},
+        "basis": {"$ref": "#/$defs/refs"}
+      }
+    },
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+  },
+  "$defs": {
+    "text": {"type": "string", "pattern": "\\S"},
+    "strings": {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true},
+    "refs": {"$ref": "#/$defs/strings", "description": "引用 sources 已存在的键"},
+    "window": {
+      "description": "组内绝对秒 [开始, 结束]，结束大于开始",
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {"type": "number", "minimum": 0, "maximum": 15}
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "location", "detail"],
+      "properties": {
+        "kind": {"enum": ["story", "episode", "script", "character", "relationship", "scene", "prop", "style", "shot", "neighbor", "reference", "audio", "prompt", "observation", "user"]},
+        "location": {"$ref": "#/$defs/text"},
+        "detail": {"$ref": "#/$defs/text"}
+      }
+    },
+    "role": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis"],
+      "properties": {
+        "identity": {"$ref": "#/$defs/text"},
+        "baseline": {"$ref": "#/$defs/text"},
+        "voice": {"$ref": "#/$defs/text"},
+        "condition": {"$ref": "#/$defs/text"},
+        "relationship": {"$ref": "#/$defs/text"},
+        "knows": {"$ref": "#/$defs/text"},
+        "believes": {"$ref": "#/$defs/text"},
+        "objective": {"$ref": "#/$defs/text"},
+        "subtext": {"$ref": "#/$defs/text"},
+        "mask": {"$ref": "#/$defs/text"},
+        "basis": {"$ref": "#/$defs/refs"}
+      },
+      "minProperties": 2
+    },
+    "shot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "window", "frame", "entry", "exit", "beats"],
+      "properties": {
+        "id": {"$ref": "#/$defs/text"},
+        "window": {"$ref": "#/$defs/window"},
+        "cameraRef": {"type": "string", "pattern": "^C[0-9]{4}$", "description": "可选的单镜运镜原型编号，不能替代本镜依据"},
+        "frame": {"$ref": "#/$defs/text", "description": "原机位、景别、视听范围与遮挡"},
+        "entry": {"$ref": "#/$defs/text"},
+        "exit": {"$ref": "#/$defs/text"},
+        "beats": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/beat"}}
+      }
+    },
+    "beat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window", "trigger", "focus", "basis"],
+      "anyOf": [{"required": ["signals"]}, {"required": ["lines"]}, {"required": ["choreography"]}, {"required": ["vfx"]}],
+      "properties": {
+        "window": {"$ref": "#/$defs/window"},
+        "trigger": {"$ref": "#/$defs/text", "description": "刺激、动作节点或持续条件"},
+        "focus": {"$ref": "#/$defs/text", "description": "这拍的主要信息"},
+        "basis": {"$ref": "#/$defs/refs"},
+        "signals": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/signal"}},
+        "choreography": {
+          "description": "仅当本拍确有复杂动作编排需求时填写，普通生活动作省略",
+          "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/choreography"}
+        },
+        "vfx": {
+          "description": "仅当本拍确有已定特效需要细化时填写，独立于动作编排",
+          "type": "array", "minItems": 1, "items": {"$ref": "#/$defs/vfx"}
+        },
+        "lines": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/line"}}
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["action"],
+      "properties": {
+        "action": {"enum": ["keep", "enhance"]},
+        "why": {"$ref": "#/$defs/text", "description": "原表达哪里不充分，为什么这个演法符合上下文"}
+      },
+      "if": {"properties": {"action": {"const": "enhance"}}},
+      "then": {"required": ["why"]}
+    },
+    "event": {
+      "$ref": "#/$defs/decision",
+      "required": ["subject", "evidence"],
+      "properties": {
+        "subject": {"$ref": "#/$defs/text"},
+        "evidence": {"$ref": "#/$defs/text", "description": "本拍 basis 中直接指定此事件的来源键"}
+      }
+    },
+    "choreography": {
+      "$ref": "#/$defs/event",
+      "unevaluatedProperties": false,
+      "required": ["phases"],
+      "properties": {
+        "phases": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/text"}, "description": "本拍内的可见动作阶段，按顺序排列"},
+        "motionStyle": {"$ref": "#/$defs/text"},
+        "balance": {"$ref": "#/$defs/text"},
+        "coordination": {"$ref": "#/$defs/text"},
+        "trajectory": {"$ref": "#/$defs/text"},
+        "speedCurve": {"$ref": "#/$defs/text"},
+        "spacing": {"$ref": "#/$defs/text"},
+        "timing": {"$ref": "#/$defs/text"},
+        "silhouette": {"$ref": "#/$defs/text"},
+        "followThrough": {"$ref": "#/$defs/text"},
+        "recovery": {"$ref": "#/$defs/text"}
+      }
+    },
+    "vfx": {
+      "$ref": "#/$defs/event",
+      "unevaluatedProperties": false,
+      "required": ["phase", "appearance"],
+      "properties": {
+        "phase": {"$ref": "#/$defs/text", "description": "仅描述本拍所处的特效阶段，可为稳定持续或残留"},
+        "appearance": {"$ref": "#/$defs/text"},
+        "origin": {"$ref": "#/$defs/text"},
+        "scale": {"$ref": "#/$defs/text"},
+        "layers": {"$ref": "#/$defs/text"},
+        "motion": {"$ref": "#/$defs/text"},
+        "particles": {"$ref": "#/$defs/text"},
+        "lightResponse": {"$ref": "#/$defs/text"},
+        "materialResponse": {"$ref": "#/$defs/text"},
+        "atmosphereResponse": {"$ref": "#/$defs/text"},
+        "occlusion": {"$ref": "#/$defs/text"},
+        "residue": {"$ref": "#/$defs/text"}
+      }
+    },
+    "signal": {
+      "$ref": "#/$defs/decision",
+      "unevaluatedProperties": false,
+      "required": ["subject", "dimension", "cue"],
+      "properties": {
+        "subject": {"$ref": "#/$defs/text", "description": "角色键、物体、空间或声源"},
+        "dimension": {"enum": [
+          "gaze", "face", "breath", "head", "posture", "locomotion", "gesture",
+          "contact", "object", "blocking", "reaction", "ensemble", "setting",
+          "atmosphere", "light", "appearance", "framing", "camera", "rhythm",
+          "effect", "ambience", "foley", "vocal", "silence", "music"
+        ]},
+        "cue": {"$ref": "#/$defs/text", "description": "可观察的起态、时机、变化与落点，或明确维持的状态"}
+      }
+    },
+    "line": {
+      "$ref": "#/$defs/decision",
+      "unevaluatedProperties": false,
+      "required": ["speaker", "text", "language", "source", "route", "window", "delivery"],
+      "properties": {
+        "speaker": {"$ref": "#/$defs/text"},
+        "to": {"$ref": "#/$defs/text"},
+        "text": {"$ref": "#/$defs/text", "description": "原句逐字保留，action 只适用于演法"},
+        "language": {"$ref": "#/$defs/text"},
+        "source": {"enum": ["onscreen", "offscreen", "inner", "narration", "device", "system"]},
+        "route": {"enum": ["sync", "voiceTracks", "vo_split", "unresolved"]},
+        "window": {"$ref": "#/$defs/window"},
+        "delivery": {"$ref": "#/$defs/delivery"}
+      },
+      "if": {"properties": {"source": {"const": "onscreen"}}},
+      "then": {"properties": {"route": {"enum": ["sync", "voiceTracks", "unresolved"]}}},
+      "else": {"properties": {"route": {"enum": ["voiceTracks", "vo_split", "unresolved"]}}}
+    },
+    "delivery": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "tone": {"$ref": "#/$defs/text"},
+        "pace": {"$ref": "#/$defs/text"},
+        "pause": {"$ref": "#/$defs/text"},
+        "stress": {"$ref": "#/$defs/text"},
+        "pitch": {"$ref": "#/$defs/text"},
+        "ending": {"$ref": "#/$defs/text"},
+        "volume": {"$ref": "#/$defs/text"},
+        "texture": {"$ref": "#/$defs/text"},
+        "articulation": {"$ref": "#/$defs/text"},
+        "sync": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

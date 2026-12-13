@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "group": "虚构测试素材 / 交班 / G1",
+  "sources": {
+    "arc": {"kind": "story", "location": "总纲·师徒线", "detail": "师傅逐渐把独立值班的责任交给学徒。"},
+    "ep": {"kind": "episode", "location": "分集大纲·交班", "detail": "学徒以为这次仍要等师傅复查，直到听见交班指令。"},
+    "role": {"kind": "character", "location": "师傅角色卡·工作习惯", "detail": "很少直接夸人，交代工序时语速均匀、咬字清楚。"},
+    "script": {"kind": "script", "location": "本集定稿·末场", "detail": "师傅看着学徒说「今天你签。」学徒会意，右手把笔尖落到纸上。"},
+    "board": {"kind": "shot", "location": "G1 镜头表", "detail": "6 秒横屏 16:9。前 4 秒固定双人胸像，师傅画左、学徒画右，均为三分之二侧正脸。学徒起初低头。师傅 1 至 2.2 秒画内同步说话。后 2 秒固定特写，右手持钢笔悬在纸上，笔尖触纸即止。"},
+    "draft": {"kind": "prompt", "location": "原提示词·表演段", "detail": "师傅严肃地说，学徒很惊喜。"}
+  },
+  "context": {
+    "story": "交接责任",
+    "episode": "学徒意识到今天由自己签字",
+    "audience": "从普通工作指令里读出信任，看到学徒接下责任。",
+    "cast": {
+      "师傅": {"baseline": "用交代工作表达认可", "voice": "匀速、字音清楚", "objective": "把签字权交给学徒", "basis": ["arc", "role", "script"]},
+      "学徒": {"believes": "仍要等复查", "relationship": "听从师傅安排", "basis": ["ep", "script"]}
+    },
+    "basis": ["arc", "ep", "script"]
+  },
+  "locks": {
+    "duration": 6,
+    "aspectRatio": "16:9",
+    "invariants": ["学徒右手持笔", "落笔前不出现签字结果"],
+    "basis": ["board", "script"]
+  },
+  "shots": [
+    {
+      "id": "1",
+      "window": [0, 4],
+      "frame": "固定双人胸像，师傅画左，学徒画右，脸可读，手在画外。",
+      "entry": "师傅看着学徒，学徒低头。",
+      "exit": "学徒重新看向下方的纸。",
+      "beats": [
+        {
+          "window": [0, 1],
+          "trigger": "等待复查",
+          "focus": "两人的注意点不同",
+          "basis": ["board", "ep", "script"],
+          "signals": [
+            {"subject": "师傅", "dimension": "gaze", "action": "keep", "cue": "目光落在画右学徒脸上。"},
+            {"subject": "学徒", "dimension": "posture", "action": "keep", "cue": "头仍低着。"}
+          ]
+        },
+        {
+          "window": [1, 4],
+          "trigger": "师傅交代签字人",
+          "focus": "师傅照常交代工作，学徒从意外到会意。",
+          "basis": ["role", "ep", "script", "board", "draft"],
+          "lines": [
+            {
+              "speaker": "师傅", "to": "学徒", "language": "Chinese", "text": "今天你签。",
+              "window": [1, 2.2], "source": "onscreen", "route": "sync",
+              "action": "enhance", "why": "原稿只写严肃，易被读成责备。让人选变化成为听觉重点。",
+              "delivery": {"pace": "保持平日交代工序的匀速", "stress": "你", "ending": "“签”字咬清，音高自然落下，不拖长"}
+            }
+          ],
+          "signals": [
+            {"subject": "师傅", "dimension": "face", "action": "enhance", "why": "让认可留在工作口吻之下。", "cue": "说完后下颌放松，嘴角向上带起又收住。"},
+            {"subject": "学徒", "dimension": "reaction", "action": "enhance", "why": "把笼统的惊喜落在得知自己被选中的一刻。", "cue": "听到“你”才抬眼，眉峰跟着挑起，和师傅对上视线后眉头舒展，目光落回纸面。"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "window": [4, 6],
+      "frame": "固定手部特写，只见右手、笔和纸。",
+      "entry": "笔尖悬在纸上。",
+      "exit": "笔尖刚触纸，尚未划动。",
+      "beats": [
+        {
+          "window": [4, 6],
+          "trigger": "承接低头的视线",
+          "focus": "把决定落实到接触点",
+          "basis": ["script", "board"],
+          "signals": [
+            {"subject": "学徒", "dimension": "gesture", "action": "enhance", "why": "手部独占画面，用运笔的稳定性体现接下责任。", "cue": "右手拇指稳住笔杆，手腕带着笔尖平稳下落，笔杆角度保持一致。"},
+            {"subject": "钢笔", "dimension": "contact", "action": "keep", "cue": "笔尖触到纸面即止。"}
+          ]
+        }
+      ]
+    }
+  ]
+}

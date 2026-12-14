@@ -1,0 +1,103 @@
+"""按中文创作问题查询方法库。只读本地 Markdown，不接收作品文件。"""
+import argparse
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1] / "references"
+
+
+# 同一创作问题的常见说法。只匹配这些短语，不把通用问句当作检索信号。
+ALIASES = {
+    "情节压缩": ("剧情拖沓", "剧情拖拉", "进展太慢", "情节太长", "节奏太慢"),
+    "人物欲望": ("人物扁平", "角色扁平", "很扁平", "缺乏主动性", "缺少目标"),
+    "人物反差": ("千人一面", "没有个性", "没特点", "没有辨识度"),
+    "余韵": ("仓促", "太赶", "节奏太快", "戛然而止", "太快结束"),
+    "空间建立": ("方向感", "位置不清", "空间感", "看不懂位置"),
+    "环境叙事": ("孤独感", "氛围感", "场景空洞", "环境讲故事"),
+    "合理省略": ("哪些能删", "废戏", "过程太长", "无效情节"),
+    "话语权": ("掌控对话", "对话有火花", "谁主导", "说了算"),
+    "口语化": ("背书", "背台词", "不像人话", "书面语", "人味", "真人感"),
+    "多线交织": ("换线", "转线", "另一条线", "两条线", "多条线", "平行叙事"),
+    "潜台词": ("不想直说", "话里有话", "言外之意", "不说破", "弦外之音"),
+    "叙述外化": ("心里话", "心理活动", "心理描写", "内心独白", "心声", "旁白太多"),
+    "场景进入": ("开局", "开场", "开头", "出场方式", "先拍什么"),
+    "行为动机": ("没理由", "动机不足", "莫名其妙", "突然这样"),
+    "性格一致性": ("人设崩", "性格变了", "前后不一"),
+    "戏剧转折": ("没变化", "没有转折", "流水账"),
+    "冲突升级": ("原地打转", "吵来吵去", "没有升级"),
+    "情绪释放": ("没有宣泄", "没有释放", "情绪出口"),
+    "情绪铺垫": ("没有铺垫", "太快就哭", "感情太突然"),
+    "跨集呼应": ("上集", "上下集", "下一集", "接不上"),
+    "时间压缩": ("时间跳跃", "几年过去", "时间跨度"),
+    "延迟揭示": ("太早揭晓", "提前泄底", "太快揭晓"),
+    "情绪反差": ("情绪落差", "悲喜交替"),
+    "主题呼应": ("首尾呼应", "结尾点题"),
+    "声音预告": ("声音先行", "先闻其声", "声音提前", "先听后看"),
+}
+
+
+def rows(path):
+    group = ""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line == "## 依据索引":
+            break
+        if line.startswith("## "):
+            group = line[3:]
+        elif line.startswith("| ") and not line.startswith(("| 能力 |", "| 入场方式 |")):
+            yield group, [cell.strip() for cell in line.strip("|").split("|")]
+
+
+def search(query, limit=3):
+    """优先精确名称，其次匹配问题和能力名，排除反例和正文。"""
+    cards = list(rows(ROOT / "methods.md"))
+    domain = [(g, row) for g, row in cards if g == query]
+    if domain:
+        yield from domain
+        return
+    terms = re.findall(r"[一-鿿]+", query)
+    ignored = {
+        "怎么", "如何", "为什", "么办", "什么", "没有", "一个",
+        "一下", "人物", "角色", "需要", "这个", "场景",
+    }
+    pairs = {t[i:i+2] for t in terms for i in range(len(t)-1)} - ignored
+    ranked = []
+    for group, row in cards:
+        name, problem = row[:2]
+        if name == query:
+            yield group, row
+            return
+        score = 20 if name in query else 0
+        if any(alias in query for alias in ALIASES.get(name, ())):
+            score += 10
+        score += sum(3 if p in name else 2 if p in problem else 0 for p in pairs)
+        if score >= 3 or (len(query) == 2 and score):
+            ranked.append((score, group, row))
+    ranked.sort(key=lambda hit: -hit[0])
+    for score, group, row in ranked[:limit]:
+        if score * 2 >= ranked[0][0]:
+            yield group, row
+
+
+def lookup(query, limit=3):
+    query = query.strip()
+    entrances = [r for _, r in rows(ROOT / "entrances.md")]
+    modes = [r for r in entrances if r[0] == query]
+    header = ["入场方式", "适用条件", "示例", "风险", "试读"]
+    if query in ("入场", "开场", "入场六案", "入场方式", "开场方式") or modes:
+        return "\n".join(" | ".join(r) for r in [header] + (modes or entrances))
+    blocks = []
+    for group, (name, problem, a, b, fail, check, source) in search(query, limit):
+        blocks.append(f"【{group} · {name}】{problem}\n甲　{a}\n乙　{b}\n"
+                      f"失效　{fail}\n试读　{check}\n依据　{source}")
+    if query == "场景进入":
+        blocks.append("\n".join(" | ".join(r) for r in [header] + entrances))
+    return "\n\n".join(blocks) or "无匹配。换用能力名或具体问题，勿强套方案。"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("query", help="问题、能力名、领域名或入场方式")
+    parser.add_argument("--limit", type=int, choices=range(1, 7), default=3,
+                        help="问题匹配数量。精确领域名返回该领域全部方法。")
+    args = parser.parse_args()
+    print(lookup(args.query, args.limit))

@@ -43,7 +43,7 @@
         "style": {"$ref": "#/$defs/text"},
         "references": {"$ref": "#/$defs/refs", "description": "已有序素材的来源键，按真实顺序"},
         "invariants": {"$ref": "#/$defs/strings"},
-        "prohibitions": {"$ref": "#/$defs/strings"},
+        "prohibitions": {"$ref": "#/$defs/strings", "description": "只保留上游明确的禁止项及其适用范围。自主选择的演法写入拍内线索，不升级为限制。"},
         "basis": {"$ref": "#/$defs/refs"}
       }
     },
@@ -116,7 +116,7 @@
       "properties": {
         "window": {"$ref": "#/$defs/window"},
         "trigger": {"$ref": "#/$defs/text", "description": "刺激、动作节点或持续条件"},
-        "focus": {"$ref": "#/$defs/text", "description": "这拍的主要信息"},
+        "focus": {"$ref": "#/$defs/text", "description": "观众能看见或听到的重点，必要时体现与前一拍的关系"},
         "basis": {"$ref": "#/$defs/refs"},
         "signals": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/signal"}},
         "choreography": {

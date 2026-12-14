@@ -29,25 +29,25 @@
     {
       "id": "1",
       "window": [0, 4],
-      "scene": "室内，日间", "visible": "师傅、学徒", "camera": "固定", "action": "师傅说话，学徒看向纸面。", "light": "室内自然光", "sound": "对白与安静底噪",
+      "scene": "室内，日间", "visible": "师傅、学徒", "camera": "固定", "action": "师傅说话，学徒看向纸面。", "light": "室内自然光", "sound": "对白与安静室内声场",
       "frame": "固定双人胸像，师傅画左，学徒画右，脸可读，手在画外。",
       "entry": "师傅看着学徒，学徒低头。",
       "exit": "学徒重新看向下方的纸。",
       "beats": [
         {
           "window": [0, 1],
-          "trigger": "等待复查",
-          "focus": "两人的注意点不同",
+          "trigger": "学徒低头，师傅看着他",
+          "focus": "学徒开始侧身让位，师傅留在原位",
           "basis": ["board", "ep", "script"],
           "signals": [
             {"subject": "师傅", "dimension": "gaze", "action": "keep", "cue": "目光落在画右学徒脸上。"},
-            {"subject": "学徒", "dimension": "posture", "action": "keep", "cue": "头仍低着。"}
+            {"subject": "学徒", "dimension": "posture", "action": "enhance", "why": "以为师傅将俯身复查，先让出看纸的位置，为随后自己接手建立对照。", "cue": "头仍低着，靠师傅一侧的肩向后撤，上身跟着侧开，开始让出身前的空当。"}
           ]
         },
         {
           "window": [1, 4],
           "trigger": "师傅交代签字人",
-          "focus": "师傅照常交代工作，学徒从意外到会意。",
+          "focus": "学徒让位的动作中断，与师傅对视后重新俯向纸面。",
           "basis": ["role", "ep", "script", "board", "draft"],
           "lines": [
             {
@@ -59,7 +59,7 @@
           ],
           "signals": [
             {"subject": "师傅", "dimension": "face", "action": "enhance", "why": "让认可留在工作口吻之下。", "cue": "说完后下颌放松，嘴角向上带起又收住。"},
-            {"subject": "学徒", "dimension": "reaction", "action": "enhance", "why": "把笼统的惊喜落在得知自己被选中的一刻。", "cue": "听到“你”才抬眼，眉峰跟着挑起，和师傅对上视线后眉头舒展，目光落回纸面。"}
+            {"subject": "学徒", "dimension": "reaction", "action": "enhance", "why": "把笼统的惊喜落在得知自己被选中的一刻。", "cue": "听到“你”，侧让的肩停住，抬眼看师傅，眉峰扬起。对上师傅的目光，肩膀回正，上身随目光俯向纸面。"}
           ]
         }
       ]
@@ -67,7 +67,7 @@
     {
       "id": "2",
       "window": [4, 6],
-      "scene": "室内，日间", "visible": "学徒右手、笔、纸", "camera": "固定", "action": "学徒把笔尖落到纸上。", "light": "室内自然光", "sound": "保持室内底噪",
+      "scene": "室内，日间", "visible": "学徒右手、笔、纸", "camera": "固定", "action": "学徒把笔尖落到纸上。", "light": "室内自然光", "sound": "保持安静室内声场",
       "frame": "固定手部特写，只见右手、笔和纸。",
       "entry": "笔尖悬在纸上。",
       "exit": "笔尖刚触纸，尚未划动。",
@@ -75,7 +75,7 @@
         {
           "window": [4, 6],
           "trigger": "承接低头的视线",
-          "focus": "把决定落实到接触点",
+          "focus": "笔尖落到纸面即停",
           "basis": ["script", "board"],
           "signals": [
             {"subject": "学徒", "dimension": "gesture", "action": "enhance", "why": "手部独占画面，用运笔的稳定性体现接下责任。", "cue": "右手拇指稳住笔杆，手腕带着笔尖平稳下落，笔杆角度保持一致。"},

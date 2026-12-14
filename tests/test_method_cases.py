@@ -39,6 +39,18 @@ class Comparisons(unittest.TestCase):
                 result = METHOD["lookup_cases"](question)
                 self.assertIn(name, result.split("## ", 1)[-1].splitlines()[0])
 
+    def test_audience_and_performance_questions(self):
+        for problem, method in [
+            ("过程省了以后只剩结果", "合理省略"),
+            ("观众看不出谁完成了交接", "合理省略"),
+            ("怎么表现人物有没有察觉", "叙述外化"),
+            ("日常对话里人物僵硬", "情绪递进"),
+            ("反应太弱", "情绪递进"),
+        ]:
+            with self.subTest(problem=problem):
+                self.assertEqual(next(METHOD["search"](problem))[1][0], method)
+                self.assertIn(method, METHOD["lookup_cases"](problem))
+
     def test_scope(self):
         cases = METHOD["lookup_cases"]
         self.assertIn("视线关系", cases("怎么表现目光错开"))

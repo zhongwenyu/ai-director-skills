@@ -135,7 +135,7 @@
       "required": ["action"],
       "properties": {
         "action": {"enum": ["keep", "enhance"]},
-        "why": {"$ref": "#/$defs/text", "description": "原表达哪里不充分，为什么这个演法符合上下文"}
+        "why": {"$ref": "#/$defs/text", "description": "结合本拍依据说明演法如何增强理解、情绪或人物质感。实际演法写入对应的声画字段"}
       },
       "if": {"properties": {"action": {"const": "enhance"}}},
       "then": {"required": ["why"]}

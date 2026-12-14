@@ -128,6 +128,20 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "发声缺失"):
             self.prepare()
 
+    def test_performance_example_survives_pe_rendering(self):
+        example = ROOT / "h3-context/references/example.json"
+        plan = json.loads(example.read_text(encoding="utf-8"))
+        self.assertEqual(context["check"](plan), [])
+        pe = context["render_pe"](plan)
+        self.assertNotIn(plan["context"]["audience"], pe)
+        cues = [signal for shot in plan["shots"] for beat in shot["beats"]
+                for signal in beat.get("signals", []) if signal["action"] == "enhance"]
+        self.assertTrue(cues)
+        last = -1
+        for signal in cues:
+            self.assertNotIn(signal["why"], pe)
+            last = pe.index(signal["cue"], last + 1)
+
     def test_studio_pe_is_self_contained(self):
         ordered, events, owners = self.prepare()
         ep, _, source = ordered[0]

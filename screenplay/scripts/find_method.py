@@ -8,6 +8,9 @@ ROOT = Path(__file__).resolve().parents[1] / "references"
 
 # 同一创作问题的常见说法。只匹配这些短语，不把通用问句当作检索信号。
 ALIASES = {
+    "信息差": ("观众先知道", "观众先看见", "角色不知道", "人物不知道"),
+    "视线关系": ("错开目光", "眼神交流", "对视", "目光错开"),
+    "沉默": ("不接话", "没人说话", "没有回答"),
     "情节压缩": ("剧情拖沓", "剧情拖拉", "进展太慢", "情节太长", "节奏太慢"),
     "人物欲望": ("人物扁平", "角色扁平", "很扁平", "缺乏主动性", "缺少目标"),
     "人物反差": ("千人一面", "没有个性", "没特点", "没有辨识度"),
@@ -94,10 +97,39 @@ def lookup(query, limit=3):
     return "\n\n".join(blocks) or "无匹配。换用能力名或具体问题，勿强套方案。"
 
 
+def comparisons():
+    """读出成对的案例，保留另一种处理作为对照。"""
+    text = (ROOT / "clip-studies.md").read_text(encoding="utf-8")
+    for section in text.split("\n## ")[1:]:
+        tags = re.findall(r"^### [^\n]+｜(.+)$", section, re.M)
+        yield {word for line in tags for word in line.split("、")}, section.strip()
+
+
+def lookup_cases(query, limit=1):
+    query = query.strip()
+    names = [query]
+    if query in ("开场", "入场", "开场方式", "入场方式", "入场六案"):
+        names.append("场景进入")
+    elif not any(query == r[0] for _, r in rows(ROOT / "entrances.md")):
+        names.extend(r[0] for _, r in search(query))
+    pairs = list(comparisons())
+    matches = []
+    for name in names:
+        for tags, section in pairs:
+            if name in tags and section not in matches:
+                matches.append(section)
+    if not matches:
+        return "暂无配对片例。请查通用方法，勿强套案例。"
+    note = "以下时间只对应链接上传版。只迁移选择依据，不复制情节或用片例改动已交付结果。"
+    return note + "\n\n" + "\n\n".join("## " + s for s in matches[:limit])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("query", help="问题、能力名、领域名或入场方式")
-    parser.add_argument("--limit", type=int, choices=range(1, 7), default=3,
-                        help="问题匹配数量。精确领域名返回该领域全部方法。")
+    parser.add_argument("--cases", action="store_true", help="查实看片段，默认返回一组对照")
+    parser.add_argument("--limit", type=int, choices=range(1, 7),
+                        help="问题匹配数量，默认三条方法或一组对照。精确领域名返回该领域全部方法。")
     args = parser.parse_args()
-    print(lookup(args.query, args.limit))
+    find = lookup_cases if args.cases else lookup
+    print(find(args.query, args.limit) if args.limit else find(args.query))

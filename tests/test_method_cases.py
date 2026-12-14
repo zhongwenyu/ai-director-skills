@@ -1,0 +1,40 @@
+"""只核验研究索引、检索与通用约束，不依赖外部媒体。"""
+import re
+import runpy
+import unittest
+from pathlib import Path
+
+METHOD = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                           "screenplay/scripts/find_method.py"))
+
+
+class Comparisons(unittest.TestCase):
+    def test_reachable_evidence(self):
+        terms = {r[0] for file in ("methods.md", "entrances.md")
+                 for _, r in METHOD["rows"](METHOD["ROOT"] / file)}
+        sections = list(METHOD["comparisons"]())
+        self.assertGreaterEqual(len(sections), 6)
+        urls = set()
+        for tags, section in sections:
+            self.assertTrue(tags and tags <= terms, tags)
+            self.assertEqual(section.count("\n### "), 2)
+            for card in section.split("\n### ")[1:]:
+                match = re.search(r' (\d+):(\d+)–.*?\]\((https://[^)]+\?t=(\d+))\)', card)
+                self.assertIsNotNone(match, card)
+                minutes, seconds, url, start = match.groups()
+                self.assertEqual(int(minutes)*60 + int(seconds), int(start))
+                self.assertNotIn(url, urls)
+                urls.add(url)
+                for key in card.splitlines()[0].split("｜")[1].split("、"):
+                    self.assertIn(url, METHOD["lookup_cases"](key, 6))
+
+    def test_scope(self):
+        cases = METHOD["lookup_cases"]
+        self.assertIn("视线关系", cases("怎么表现目光错开"))
+        self.assertIn("信息差", cases("观众先看见"))
+        self.assertIn("场景进入", cases("开场"))
+        self.assertIn("暂无配对片例", cases("无关查询"))
+        self.assertEqual(cases("话语权").count("\n### "), 2)
+        self.assertGreater(cases("话语权", 2).count("\n### "), 2)
+        self.assertNotIn("https://", METHOD["lookup"]("沉默"))
+        self.assertIn("直接进入", METHOD["lookup"]("开场"))

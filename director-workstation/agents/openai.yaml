@@ -1,0 +1,4 @@
+interface:
+  display_name: "导演工作台调度"
+  short_description: "从创意、小说到分镜成片，按指定范围调度工作台并核验沙箱记录"
+  default_prompt: "使用 $director-workstation 检查当前项目、分集和分镜的进度，按本次授权调度下一步并核验产物。"

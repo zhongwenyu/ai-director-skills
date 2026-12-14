@@ -22,6 +22,14 @@ P、E、S 和鉴权沿用[工作台接入](studio.md)。先确定本次只提取
 - 新声线用 `POST P/generate` 传 `kind:"audio"`、targetId、prompt、speechText、language、seed、previewOnly。先试听再选择，核对 voiceId 与 voiceSampleId；群体不当单人。3 秒限制针对参考样本，整句对白按表演窗口正常制作。
 - 对照每句台词和声源。独立音轨需要 productionPlan.voiceTracks，填写实际时间、原句、说话者、characterAssetId、provider、voiceId 或可用的同句 mediaId，不能捏造 ID。声音路由与当前编译路径一致，不让同一句在主画面和独立音轨重复播放。对白装不下时回到分镜调整。
 
+### H3 主视频和画外音
+
+每镜先核对声源与时窗。主视频只走 5090，保留同步对白与现场音效。无画外发声时不请求 Spark，机外脚步、风声、撞击、环境音及无声画面文字均不触发支线。旁白、内心话、画外对白、设备或系统人声逐句登记在 `productionPlan.voiceTracks`，写明 source 与说话者，避免将其写进主提示词。不可用空计划覆盖已有声源。
+
+有画外发声时，工作台按相同种子、组时长和画幅向 Spark H3 提交一次 368p 请求。只提取 WAV 作为独立音轨，通过主视频的 `voiceoverMediaId` 定位。核对任务的 sparkRequest、sparkMetadata 和媒体，检查语句完整性、重复对白、音色、声音窗口及是否有额外环境声。相同种子不能保证不同分辨率逐帧同步。
+
+用户要求原片时视频请求传 `rawH3: true`。保留主视频原始字节，跳过混入环境音、配音、硬字幕重试及后期。分轨单独试听。若主视频成功而支线失败，先查媒体与回执，勿直接重提主视频。
+
 ## 4. 编译与提交
 
 按[双沙箱操作](h3.md)完成或复核 PE 与最终提示词。画幅优先取分集设置。核对 `assetNames` 解析出来的选用素材、人物五格图、场景与道具编号，存在空间空景或站位参考时把它们计入最终顺序。确认音色对应人物。当前参考模式最多 9 张图片、3 个音频。核对 sourceCoverage、spatialInvariants、blackIntervals、muteIntervals、voiceTracks 及提示词证据。

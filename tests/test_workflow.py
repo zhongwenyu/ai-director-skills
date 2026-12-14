@@ -128,6 +128,49 @@ class WorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "发声缺失"):
             self.prepare()
 
+    def test_studio_pe_is_self_contained(self):
+        ordered, events, owners = self.prepare()
+        ep, _, source = ordered[0]
+        self.first["shots"][0].update(light="暖白应急灯", sound="心声转对白")
+        raw = board["director_text"](ep, source, events, owners).split("\n## ")[1]
+        plan = read("EP001-G01.context.json")
+        data = dict(group=plan["group"], board=raw, duration=12, aspectRatio="16:9")
+        compare = context["compare_studio"]
+        self.assertTrue(compare(plan, data))  # unassigned inner voice
+        line = plan["shots"][0]["beats"][0]["lines"][0]
+        line["route"] = "voiceTracks"
+        self.assertEqual(compare(plan, data), [])
+        pe = context["render_pe"](plan)
+        for key in ("entry", "exit", "camera", "action", "visible", "scene", "light", "sound"):
+            shot = plan["shots"][0]
+            original = shot[key]
+            self.assertIn(original, pe)
+            shot[key] = "丢失"
+            self.assertTrue(compare(plan, data), key)
+            shot[key] = original
+        for private in (line["why"], plan["sources"]["board"]["detail"], plan["context"]["audience"]):
+            self.assertNotIn(private, pe)
+        for key, value in (("speaker", "某人"), ("text", "改句"), ("window", [1, 2]), ("source", "device")):
+            original = line[key]
+            line[key] = value
+            self.assertTrue(compare(plan, data), key)
+            line[key] = original
+        self.assertTrue(compare(plan, dict(data, board=raw + "\n[SFX] 短铃声。")))
+        self.assertTrue(compare(plan, dict(data, plan={"sourceCoverage": [{"mode": "prompt", "sourceText": "漏项"}]})))
+
+    def test_event_only_beats_keep_visible_effects(self):
+        plan = read("EP001-G01.context.json")
+        beat = plan["shots"][-1]["beats"][-1]
+        beat.pop("signals", None)
+        beat["vfx"] = [dict(subject="灯", phase="消退", appearance="微光", residue="余晖",
+                            evidence="board", action="enhance", why="内部判断")]
+        beat["choreography"] = [dict(subject="手", phases=["松开", "放下"], evidence="board", action="keep")]
+        self.assertEqual(context["check"](plan), [])
+        pe = context["render_pe"](plan)
+        self.assertIn("余晖", pe)
+        self.assertIn("松开 → 放下", pe)
+        self.assertNotIn("内部判断", pe)
+
     def test_camera_and_h3(self):
         cards = camera["load_cards"]()
         self.assertEqual(len(cards), len({c["id"] for c in cards}))

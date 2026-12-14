@@ -38,7 +38,7 @@ python3 -B storyboard/scripts/board.py examples/screenplay.json examples/episode
 python3 -B camera-director/scripts/search_camera.py 听者反应 --limit 2
 python3 -B storyboard/scripts/board.py examples/screenplay.json examples/episodes.json examples/EP001.json examples/EP002.json --out "$out"
 python3 -B storyboard/scripts/board.py examples/screenplay.json examples/episodes.json examples/EP001.json --group EP001-G01 > "$out/group.json"
-python3 -B h3-context/scripts/check.py examples/EP001-G01.context.json --input "$out/group.json"
+python3 -B h3-context/scripts/check.py examples/EP001-G01.context.json --input "$out/group.json" --pe
 echo "$out"
 ```
 

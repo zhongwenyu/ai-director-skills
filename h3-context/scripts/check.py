@@ -1,6 +1,7 @@
 """Validate one H3 context plan. Requires jsonschema with Draft 2020-12 support."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -88,6 +89,7 @@ def compare_board(plan, packet):
     if signature(plan["shots"]) != signature(group["shots"]):
         errors.append("镜号、顺序、切点或运镜引用改变")
     lines = [line for shot in plan["shots"] for beat in shot["beats"] for line in beat.get("lines", [])]
+    errors.extend(compare_fields(plan, group))
     expected = group["lines"]
     if len(lines) != len(expected):
         errors.append("原句缺失、重复或新增")
@@ -98,18 +100,158 @@ def compare_board(plan, packet):
     return errors
 
 
+FIELDS = {"scene": "场景", "transition": "转场", "frame": "构图", "camera": "运镜",
+          "visible": "画面需求", "entry": "入镜", "action": "动作", "exit": "出镜",
+          "light": "光线", "sound": "声场"}
+
+
+def render_pe(plan, production=None):
+    """Only the executable layer is handed to the second session."""
+    def seconds(item):
+        return "–".join(map(str, item["window"])) + " 秒"
+
+    def details(item):
+        return "，".join(f"{k}={v}" for k, v in item.items())
+
+    locks = plan["locks"]
+    rows = [f'{plan["group"]}　{locks["duration"]} 秒　{locks["aspectRatio"]}', '风格　' + locks["style"]]
+    for key, label in (("invariants", "连续性"), ("prohibitions", "限制")):
+        rows.extend(label + "　" + v for v in locks.get(key, []))
+    for key, label in (("blackIntervals", "后期黑屏"), ("muteIntervals", "后期静音")):
+        for interval in (production or {}).get(key, []):
+            end = locks["duration"] if interval["end"] == "end" else interval["end"]
+            rows.append(f'{label}　{interval["start"]}–{end} 秒')
+    for shot in plan["shots"]:
+        rows.append(f'\n{shot["id"]}　{seconds(shot)}')
+        rows.extend(label + "　" + shot[k] for k, label in FIELDS.items() if k in shot)
+        for beat in shot["beats"]:
+            rows.append(f'{seconds(beat)}　{beat["trigger"]} → {beat["focus"]}')
+            for cue in beat.get("signals", []):
+                rows.append(f'  {cue["subject"]}（{cue["dimension"]}）{cue["cue"]}')
+            for kind, label in (("choreography", "动作编排"), ("vfx", "特效")):
+                for event in beat.get(kind, []):
+                    fields = {k: " → ".join(v) if isinstance(v, list) else v for k, v in event.items()
+                              if k not in ("action", "why", "evidence")}
+                    rows.append("  " + label + "　" + details(fields))
+            for line in beat.get("lines", []):
+                who = line["speaker"] + (" → " + line["to"] if "to" in line else "")
+                rows.append(f'  {seconds(line)}　{line["source"]}/{line["route"]} [{line["language"]}] '
+                            f'{who}：“{line["text"]}”　{details(line["delivery"])}')
+    return "\n".join(rows)
+
+
+def compare_fields(plan, group):
+    errors = []
+    for note in group.get("invariants", []):
+        if note not in plan["locks"].get("invariants", []):
+            errors.append("连续性约束缺失 " + note)
+    for src, shot in zip(group["shots"], plan["shots"]):
+        for key, label in FIELDS.items():
+            if key in src and src[key] not in shot.get(key, ""):
+                errors.append(shot["id"] + " 未保留" + label)
+        for key in ("cast", "props"):
+            for name, state in src.get(key, {}).items():
+                if f"{name}（{state}）" not in shot["visible"]:
+                    errors.append(shot["id"] + " 缺少画面需求 " + name)
+    return errors
+
+
+TIME = r"(\d+(?:\.\d+)?)\s*[-–—~至]\s*(\d+(?:\.\d+)?)\s*秒"
+SOURCES = {"画内": "onscreen", "画外": "offscreen", "内心": "inner", "旁白": "narration",
+           "设备": "device", "系统": "system", "OS": "inner", "VO": "narration"}
+
+
+def compare_studio(plan, data):
+    """Check the workstation director_text format against the immutable input."""
+    errors = []
+    if (plan["group"], plan["locks"]["duration"], plan["locks"]["aspectRatio"]) != (
+            data["group"], data["duration"], data["aspectRatio"]):
+        errors.append("组号、时长或画幅改变")
+    shots, expected, notes = [], [], []
+    for row in map(str.strip, data["board"].splitlines()):
+        if not row:
+            continue
+        if row.startswith("连续性　"):
+            notes.append(row.split("　", 1)[1])
+            continue
+        cut = re.fullmatch(r"###\s+(\S+)\s+" + TIME + r"(?:\s+(.+))?", row)
+        if cut:
+            sid, a, b, scene = cut.groups()
+            shots.append(dict(id=sid, window=[float(a), float(b)], scene=scene or ""))
+            continue
+        timed = re.fullmatch(TIME + r"\s+(?:(画内|画外|内心|旁白|设备|系统)\s+)?"
+                             r"([^：:（\[]+?)(?:\[(\w+)\])?(?:（[^）]*）)?[：:](.+)", row)
+        if timed:
+            a, b, label, speaker, tag, text = timed.groups()
+            expected.append(([float(a), float(b)], SOURCES[tag or label or "画内"], speaker.strip(), text))
+            continue
+        if re.match(TIME, row) and "：" in row:
+            errors.append("无法核对带时窗的对白 " + row)
+        if not shots:
+            continue
+        sh = shots[-1]
+        label, sep, value = row.partition("　")
+        if label in ("画面需求", "光线", "声场", "转场"):
+            sh[{"画面需求": "visible", "光线": "light", "声场": "sound", "转场": "transition"}[label]] = value
+        elif row.count(" → ") == 2:
+            sh["entry"], sh["action"], sh["exit"] = row.split(" → ")
+        elif row.startswith(("[SFX]", "[画面文字]", "叠话　")):
+            event = value if label == "叠话" else row.split("]", 1)[1].strip()
+            sh.setdefault("events", []).append(event)
+        elif sep and not value.startswith("〔") and "frame" not in sh and not re.match(TIME, row):
+            sh["frame"], sh["camera"] = label, value
+    if shots and [(s["id"], s["window"]) for s in shots] != [(s["id"], s["window"]) for s in plan["shots"]]:
+        errors.append("子镜或切点不符")
+    errors.extend(compare_fields(plan, dict(shots=shots, invariants=notes)))
+    for src, shot in zip(shots, plan["shots"]):
+        body = render_pe(dict(plan, shots=[shot])).split("\n\n", 1)[1]
+        for event in src.get("events", []):
+            if event not in body:
+                errors.append(shot["id"] + " 缺少音效、画面文字或叠话")
+    lines = [l for s in plan["shots"] for b in s["beats"] for l in b.get("lines", [])]
+    if any(l["route"] == "unresolved" or (l["source"] == "onscreen" and l["route"] != "sync") for l in lines):
+        errors.append("工作台对白音轨未确定或画内对白未同步")
+    if expected:
+        if expected != [(l["window"], l["source"], l["speaker"], l["text"]) for l in lines]:
+            errors.append("台词数量、时窗、声源、说话人或原文不符")
+    else:
+        quoted = re.findall(r'[“「"]([^”」"\n]+)[”」"]', data.get("dialogue") or "")
+        if quoted and quoted != [l["text"] for l in lines]:
+            errors.append("对白原句缺失或顺序改变")
+        if not quoted:
+            for row in (data.get("dialogue") or "").splitlines():
+                match = re.fullmatch(r"([^：:]+)[：:]\s*(.+)", row.strip())
+                if match and not any(l["text"] == match[2] for l in lines):
+                    errors.append("未保留对白 " + row)
+    production = data.get("plan") or {}
+    for track in production.get("voiceTracks", []):
+        if not any(l["text"] == track["text"] for l in lines):
+            errors.append("独立音轨原句缺失")
+    body = render_pe(plan)
+    for item in production.get("sourceCoverage", []):
+        if item.get("mode") == "prompt" and item["sourceText"] not in body:
+            errors.append("未覆盖制作计划中的原文约束 " + item["sourceText"])
+    return errors
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
     parser.add_argument("--input", type=Path, help="board.py --group 导出的本组输入")
+    parser.add_argument("--studio", type=Path, help="工作台单组输入")
+    parser.add_argument("--pe", action="store_true", help="仅打印独立增强分镜")
     args = parser.parse_args()
     try:
         plan = json.loads(args.plan.read_text(encoding="utf-8"))
         errors = check(plan)
         if args.input and not errors:
             errors += compare_board(plan, json.loads(args.input.read_text(encoding="utf-8")))
+        studio = {}
+        if args.studio and not errors:
+            studio = json.loads(args.studio.read_text(encoding="utf-8"))
+            errors += compare_studio(plan, studio)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         raise SystemExit(f"请核对方案和输入文件 {exc}")
     if errors:
         raise SystemExit("\n".join(errors))
-    print("结构、来源键与时间范围检查通过" + ("，已核对分镜时窗和原句" if args.input else ""))
+    print(render_pe(plan, studio.get("plan")) if args.pe else "结构、来源键与时间范围检查通过" + ("，已核对分镜时窗和原句" if args.input else ""))

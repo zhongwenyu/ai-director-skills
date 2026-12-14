@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "group": "虚构测试素材 / 交班 / G1",
   "sources": {
     "arc": {"kind": "story", "location": "总纲·师徒线", "detail": "师傅逐渐把独立值班的责任交给学徒。"},
@@ -21,7 +21,7 @@
   },
   "locks": {
     "duration": 6,
-    "aspectRatio": "16:9",
+    "aspectRatio": "16:9", "style": "写实室内，自然光",
     "invariants": ["学徒右手持笔", "落笔前不出现签字结果"],
     "basis": ["board", "script"]
   },
@@ -29,6 +29,7 @@
     {
       "id": "1",
       "window": [0, 4],
+      "scene": "室内，日间", "visible": "师傅、学徒", "camera": "固定", "action": "师傅说话，学徒看向纸面。", "light": "室内自然光", "sound": "对白与安静底噪",
       "frame": "固定双人胸像，师傅画左，学徒画右，脸可读，手在画外。",
       "entry": "师傅看着学徒，学徒低头。",
       "exit": "学徒重新看向下方的纸。",
@@ -66,6 +67,7 @@
     {
       "id": "2",
       "window": [4, 6],
+      "scene": "室内，日间", "visible": "学徒右手、笔、纸", "camera": "固定", "action": "学徒把笔尖落到纸上。", "light": "室内自然光", "sound": "保持室内底噪",
       "frame": "固定手部特写，只见右手、笔和纸。",
       "entry": "笔尖悬在纸上。",
       "exit": "笔尖刚触纸，尚未划动。",

@@ -5,7 +5,7 @@
   "additionalProperties": false,
   "required": ["version", "group", "sources", "context", "locks", "shots"],
   "properties": {
-    "version": {"const": 1},
+    "version": {"const": 2},
     "group": {"$ref": "#/$defs/text", "description": "上游镜头或生成组定位符"},
     "sources": {
       "type": "object",
@@ -36,7 +36,7 @@
     "locks": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["duration", "aspectRatio", "basis"],
+      "required": ["duration", "aspectRatio", "style", "basis"],
       "properties": {
         "duration": {"type": "integer", "minimum": 5, "maximum": 15},
         "aspectRatio": {"$ref": "#/$defs/text"},
@@ -90,10 +90,17 @@
     "shot": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "window", "frame", "entry", "exit", "beats"],
+      "required": ["id", "window", "scene", "visible", "camera", "action", "light", "sound", "frame", "entry", "exit", "beats"],
       "properties": {
         "id": {"$ref": "#/$defs/text"},
         "window": {"$ref": "#/$defs/window"},
+        "scene": {"$ref": "#/$defs/text"},
+        "visible": {"$ref": "#/$defs/text"},
+        "camera": {"$ref": "#/$defs/text"},
+        "action": {"$ref": "#/$defs/text"},
+        "light": {"$ref": "#/$defs/text"},
+        "sound": {"$ref": "#/$defs/text"},
+        "transition": {"$ref": "#/$defs/text"},
         "cameraRef": {"type": "string", "pattern": "^C[0-9]{4}$", "description": "可选的单镜运镜原型编号，不能替代本镜依据"},
         "frame": {"$ref": "#/$defs/text", "description": "原机位、景别、视听范围与遮挡"},
         "entry": {"$ref": "#/$defs/text"},

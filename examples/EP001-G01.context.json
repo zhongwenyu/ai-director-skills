@@ -1,5 +1,5 @@
 {
-  "version": 1, "group": "EP001-G01",
+  "version": 2, "group": "EP001-G01",
   "sources": {
     "board": {"kind": "shot", "location": "EP001.json / EP001-G01", "detail": "固定双人中景，越肩拍罗青，再切吕姨听完话。灯始终由吕姨右手提着。"},
     "events": {"kind": "script", "location": "screenplay.json v1 / SC01 / E01–E05", "detail": "先误以为来借灯，后听清邀请。罗青没接灯。"},
@@ -14,14 +14,15 @@
     },
     "basis": ["events", "roles"]
   },
-  "locks": {"duration": 12, "aspectRatio": "16:9", "invariants": ["吕姨画左，罗青画右。", "灯不易手。"], "basis": ["board"]},
+  "locks": {"duration": 12, "aspectRatio": "16:9", "style": "写实生活短剧，停电后的旧楼道，暖白应急灯为主要光源。", "invariants": ["吕姨居画左，罗青居画右。", "灯一直由吕姨右手提着。"], "basis": ["board"]},
   "shots": [
     {
-      "id": "EP001-S01", "window": [0, 5.8], "frame": "走廊一侧平视固定双人中景，门框分开两人。",
-      "entry": "门开一线，吕姨右手持灯。", "exit": "灯停在两人之间，罗青没接。",
+      "id": "EP001-S01", "window": [0, 5.8], "scene": "SC01 吕姨家门口 夜，楼里停电", "visible": "吕姨家门口、吕姨（灰针织衫）、罗青（蓝围裙）、应急灯（亮灯）", "camera": "走廊一侧平视固定，保持面孔和灯都在画内。", "action": "吕姨左手拉开门。罗青低头看灯。吕姨先闭口看罗青，心声结束后开口，把灯往外递。", "light": "暖白应急灯照亮两人，楼道暗。", "sound": "门声后心声转对白",
+      "frame": "侧面双人中景，门框分开两人，中间留出灯的位置。",
+      "entry": "门刚开一线，吕姨提灯，罗青在门外。", "exit": "灯停在两人之间，罗青还没伸手。",
       "beats": [
         {
-          "window": [0, 3.4], "trigger": "吕姨左手拉开门，罗青看向应急灯。", "focus": "使误会成立。", "basis": ["board", "events"],
+          "window": [0, 3.4], "trigger": "吕姨左手拉开门，罗青看向应急灯。", "focus": "罗青低头，视线停在灯上。", "basis": ["board", "events"],
           "signals": [{"subject": "吕姨", "dimension": "gaze", "action": "enhance", "why": "让误会有可读的依据。", "cue": "视线顺着罗青的目光落到自己手里的灯上，心声响起时嘴唇自然合拢。"}],
           "lines": [{"speaker": "吕姨", "text": "来借灯的吧。", "language": "Chinese", "source": "inner", "route": "unresolved", "window": [1.8, 3.2], "action": "enhance", "why": "区分心里猜测和当面询问。", "delivery": {"tone": "随口一想，尾字轻落，不等对方回答。"}}]
         },
@@ -33,8 +34,9 @@
       ]
     },
     {
-      "id": "EP001-S02", "window": [5.8, 8.1], "cameraRef": "C0302", "frame": "固定越肩胸上景，吕姨的虚肩在左下，焦点在罗青眼睛。",
-      "entry": "罗青眼睛仍向下。", "exit": "罗青抬眼向左看着吕姨，邀请尚未说完。",
+      "id": "EP001-S02", "window": [5.8, 8.1], "cameraRef": "C0302", "scene": "SC01 吕姨家门口 夜，楼里停电", "visible": "吕姨家门口、吕姨（灰针织衫）、罗青（蓝围裙）", "camera": "同侧越肩固定，焦点守住罗青双眼。", "action": "罗青抬眼向左看吕姨，开口说饺子煮多了。", "light": "暖白应急灯照亮两人，楼道暗。", "sound": "罗青开口，环境保持安静",
+      "frame": "越过左下虚肩，罗青胸上入画居右，灯在画外。",
+      "entry": "罗青目光还在下方。", "exit": "罗青继续说话，目光留在吕姨脸上。",
       "beats": [{
         "window": [5.8, 8.1], "trigger": "灯递到跟前。", "focus": "把邀请说成求帮忙。", "basis": ["board", "events", "roles"],
         "signals": [{"subject": "罗青", "dimension": "gaze", "action": "keep", "cue": "从画面下方抬眼朝左上看吕姨，视线落定后开口。"}],
@@ -42,10 +44,11 @@
       }]
     },
     {
-      "id": "EP001-S03", "window": [8.1, 12], "frame": "平视固定胸上近景，吕姨画左，右侧留白，灯把在下沿。",
-      "entry": "吕姨望着罗青。", "exit": "她没有回答，右手仍然提着灯。",
+      "id": "EP001-S03", "window": [8.1, 12], "scene": "SC01 吕姨家门口 夜，楼里停电", "visible": "吕姨家门口、吕姨（灰针织衫）、应急灯（亮灯）", "camera": "保留对话轴，平视定镜。", "action": "吕姨听完邀请，嘴没动，手仍停在门口。", "light": "暖白应急灯照亮两人，楼道暗。", "sound": "罗青原句在画外收尾，吕姨没有接话。", "transition": "在邀请后半句开始时切到听者，原声连续。",
+      "frame": "吕姨在左侧胸上近景，朝右留白，下沿带到灯把。",
+      "entry": "吕姨向右看罗青，右手还提着灯。", "exit": "灯把仍握在吕姨手里。",
       "beats": [{
-        "window": [8.1, 12], "trigger": "罗青在画外说完邀请。", "focus": "留出还没想好怎么回答的停顿。", "basis": ["board", "events"],
+        "window": [8.1, 12], "trigger": "罗青在画外说完邀请。", "focus": "吕姨停住，没有开口。", "basis": ["board", "events"],
         "signals": [{"subject": "吕姨", "dimension": "reaction", "action": "enhance", "why": "听到邀请才发现自己猜错了，反应不能抢在话前。", "cue": "听见“帮我”才抬起眉峰。尾音落下后没有接话，右手仍停在原处。"}]
       }]
     }

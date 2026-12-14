@@ -1,5 +1,11 @@
 # AI 导演技能库协作约定
 
+## 只改 Skill，生成结果原样入库
+
+调度者只修改各阶段 Skill。按用户授权调用、保存、核对和交付，禁止在生成后自行或委托其他 Agent 二次加工结果。此规则同样适用于单独调用技能、沙箱交接和重试。质量问题单独记录，回到对应 Skill 改进。修改 Skill 不授权重新生成。执行细则见 [导演工作台调度](director-workstation/SKILL.md)。
+
+## 仓库与验证
+
 本目录是独立 Git 仓库，使用 `master`，远程 `origin` 指向 `git@github.com:zhongwenyu/ai-director-skills.git`。
 
 每次调整完成后，检查实际差异，运行与调整有关的验证，只提交本次改动，并推送到远程 `master`。用 `git ls-remote origin refs/heads/master` 与本地提交对照。若远程有更新，先取回并妥善合并，不强制覆盖历史。推送失败时明确报告本地提交和未同步原因。

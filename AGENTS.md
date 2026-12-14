@@ -4,6 +4,12 @@
 
 调度者只修改各阶段 Skill。按用户授权调用、保存、核对和交付，禁止在生成后自行或委托其他 Agent 二次加工结果。此规则同样适用于单独调用技能、沙箱交接和重试。质量问题单独记录，回到对应 Skill 改进。修改 Skill 不授权重新生成。执行细则见 [导演工作台调度](director-workstation/SKILL.md)。
 
+## Gemini 执行方式
+
+所有 Skill 需要 Gemini 时均直接调用本机已登录的 Antigravity CLI（`agy`）。使用本机 `agy models` 列出的模型，保留各阶段指定的模型、强度和独立沙箱。禁止经第三方网关或另配 API 密钥转发。调用失败时记录原因，禁止擅自改用其他服务。
+
+生成后只核对任务、原文、媒体字节和关联。只有用户要求观看、分析或评分时才让本机 `agy` 直接读取指定视频。独立记录观察结果，不改原片。
+
 ## 仓库与验证
 
 本目录是独立 Git 仓库，使用 `master`，远程 `origin` 指向 `git@github.com:zhongwenyu/ai-director-skills.git`。

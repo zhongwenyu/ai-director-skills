@@ -11,9 +11,10 @@
 | 2 | [storyboard · 分集与分镜](storyboard/SKILL.md) | 分集正文、逐镜导演稿、声画时窗、生成组与资产需求 |
 | 2、4 | [camera-director · 摄影设计](camera-director/SKILL.md) | 分镜时设计拍法，分镜锁定后细化同步。96 张原型中有 86 张单镜卡和 10 张组接卡 |
 | 3 | [制作交接](storyboard/references/format.md#四分镜通过后的制作顺序) | 在工作台核对并制作人物、造型、场景、道具图和音色。区分只发声与只出镜 |
+| 可选 | [performance-director · 表演导演](performance-director/SKILL.md) | 在分镜锁定后通读连续场次，创作有因果和回应的互动，给逐组 PE 一份共同排演稿 |
 | 4 | [h3-context · 逐拍增强](h3-context/SKILL.md) | 保留原句和切点，按实际需求细化表演、光影、运动和声音，交工作台编译并生成分镜视频 |
 
-调度 Skill 和五个创作 Skill 放在同一个父目录里使用。编剧和导演判断由 Agent 完成，脚本负责核对、导出和检索。本仓库不包含工作台数据库、媒体生成服务或自动发布任务。
+调度 Skill 和六个创作 Skill 放在同一个父目录里使用。编剧和导演判断由 Agent 完成，脚本负责核对、导出和检索。本仓库不包含工作台数据库、媒体生成服务或自动发布任务。
 
 ## 给 Agent 的请求示例
 

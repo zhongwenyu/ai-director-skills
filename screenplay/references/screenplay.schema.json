@@ -16,6 +16,7 @@
         "properties": {
           "identity": {"$ref": "#/$defs/text"},
           "kind": {"enum": ["person", "group", "voice", "other"]},
+          "profile": {"type": "string", "description": "可自由编辑的人物设定正文"},
           "baseline": {"$ref": "#/$defs/text"},
           "relationships": {"$ref": "#/$defs/text"},
           "speech": {"$ref": "#/$defs/text"},

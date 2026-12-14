@@ -3,7 +3,7 @@
 以[全剧本 Schema](screenplay.schema.json)为准。可对照[小说样本](../../examples/novel.md)和[改编结构稿](../../examples/screenplay.json)。所有路径相对作品目录，技能目录只存方法和工具。
 
 - `title` 是片名，`source` 写具体小说/剧本版本、采用的修订，`revision` 是本次改编稿版本。换稿必须换版本。可用 `premise` 和 `constraints` 简记全剧承诺、指定风格、必须保留的原句或禁止项。不要放凭据、会话全文和废案。
-- `characters` 用稳定称呼作键，记录 `identity`。普通角色默认 person，群像用 group，只有声音的旁白或播报用 voice，其余用 other。出镜角色的内心声仍用本名。按需填 `baseline`、`relationships`、`speech`（措辞习惯）和 `voice`（音区、质感、节奏、口音等声音方向）。没有依据的部分留空缺，不假造已生成的音色。
+- `characters` 用稳定称呼作键，记录 `identity`。普通角色默认 person，群像用 group，只有声音的旁白或播报用 voice，其余用 other。出镜角色的内心声仍用本名。人物短文写入可选的 `profile`，详见[人物设定](../../character-profile/SKILL.md)。已有短文不重复拆栏。兼容 `baseline`、`relationships`、`speech`（措辞习惯）和 `voice`（音区、质感、节奏、口音等声音方向）。没有依据的部分留空缺，不假造已生成的音色。
 - `scenes` 按播放顺序。场号 `id` 如 SC01，`origin` 对应原文位置或已确认的创作补充，`space/place/time` 为内外、地点、时间。用 `entry/exit` 记录会影响后续的进入与退出状态，包括信息差、时空、物件和关系。只写会影响这场的事实。
 - `events` 按发生或起句顺序。每次独立的动作、发声、声音事实或可读文字各占一个事件。事件 `id` 全剧唯一，如 B012。同一句话说两遍仍有两个编号。合并或拆分时给新事件新编号，不能靠重新排序旧号掩盖语义变化。
 

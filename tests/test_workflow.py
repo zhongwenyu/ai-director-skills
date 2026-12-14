@@ -74,6 +74,18 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(voices.count("罗青"), 1)
         self.assertEqual(needs["missingBoards"], ["EP002"])
 
+    def test_free_profile_reaches_context_without_becoming_dialogue(self):
+        name = next(iter(self.first["shots"][0]["cast"]))
+        profile = "话少。\n\n遇事愿意替人担责。"
+        self.script["characters"][name] = {"identity": "邻居", "profile": profile}
+        ordered, events, owners = self.prepare()
+        packet = board["context_packet"](self.script, ordered, events, owners, self.first["id"])
+        self.assertEqual(packet["characters"][name]["profile"], profile)
+        self.assertNotIn(profile, str(packet["group"]["lines"]))
+        self.script["characters"][name]["profile"] = {"required": ["gesture"]}
+        with self.assertRaises(ValueError):
+            self.prepare()
+
     def test_unknown_or_changed_source(self):
         self.first["lines"][0]["source"] = "onscreen"
         with self.assertRaisesRegex(ValueError, "声源"):

@@ -13,20 +13,31 @@ class Comparisons(unittest.TestCase):
         terms = {r[0] for file in ("methods.md", "entrances.md")
                  for _, r in METHOD["rows"](METHOD["ROOT"] / file)}
         sections = list(METHOD["comparisons"]())
-        self.assertGreaterEqual(len(sections), 6)
+        self.assertGreaterEqual(len(sections), 10)
         urls = set()
         for tags, section in sections:
             self.assertTrue(tags and tags <= terms, tags)
             self.assertEqual(section.count("\n### "), 2)
             for card in section.split("\n### ")[1:]:
-                match = re.search(r' (\d+):(\d+)–.*?\]\((https://[^)]+\?t=(\d+))\)', card)
+                match = re.search(r' (\d+):(\d+)–.*?\]\((https://[^)?]+(?:\?t=(\d+))?)\)', card)
                 self.assertIsNotNone(match, card)
                 minutes, seconds, url, start = match.groups()
-                self.assertEqual(int(minutes)*60 + int(seconds), int(start))
+                if "bilibili.com/" in url:
+                    self.assertEqual(int(minutes)*60 + int(seconds), int(start))
+                else:
+                    self.assertRegex(url, r"^https://www\.douyin\.com/video/\d+$")
+                self.assertLess(int(seconds), 60)
                 self.assertNotIn(url, urls)
                 urls.add(url)
                 for key in card.splitlines()[0].split("｜")[1].split("、"):
                     self.assertIn(url, METHOD["lookup_cases"](key, 6))
+
+    def test_scene_problems(self):
+        for question, name in [("怎么交代规则", "交代规则"), ("换话题", "换话题"),
+                               ("情绪没有落点", "落点"), ("两人走位混乱", "两人走位")]:
+            with self.subTest(question=question):
+                result = METHOD["lookup_cases"](question)
+                self.assertIn(name, result.split("## ", 1)[-1].splitlines()[0])
 
     def test_scope(self):
         cases = METHOD["lookup_cases"]

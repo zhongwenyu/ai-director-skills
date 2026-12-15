@@ -62,6 +62,16 @@ class Comparisons(unittest.TestCase):
                 self.assertEqual(row[0], expected)
                 self.assertIn(f"【{group} · {expected}】", METHOD["lookup"](query))
 
+    def test_dialogue_and_adaptation_needs(self):
+        for query, expected in [
+            ("想用对白推进情节", "对话推进"), ("人物只会自言自语", "对话推进"),
+            ("光看动作看不懂剧情", "声画叙事"), ("需要增加画外音", "声画叙事"),
+            ("旁白太少", "声画叙事"), ("旁白太多", "叙述外化"),
+            ("改编太保守", "剧情再造"), ("台词像背书", "口语化"),
+        ]:
+            with self.subTest(query=query):
+                self.assertEqual(next(METHOD["search"](query))[1][0], expected)
+
     def test_scope(self):
         cases = METHOD["lookup_cases"]
         self.assertIn("视线关系", cases("怎么表现目光错开"))

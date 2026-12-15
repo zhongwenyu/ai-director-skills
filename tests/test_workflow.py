@@ -78,6 +78,24 @@ class WorkflowTests(unittest.TestCase):
         self.assertNotIn(idx["R21"]["performance"]["audience"], body)
         self.assertLess(body.index(idx["R21"]["text"]), body.index(idx["E03"]["text"]))
 
+    def test_scene_can_be_understood_without_sync_speech(self):
+        self.script["characters"]["讲述者"] = {"identity": "画外叙述", "kind": "voice"}
+        for index, line in enumerate(self.first["lines"][1:], 2):
+            event = self.script["scenes"][0]["events"][index]
+            event.update(kind="narration", speaker="讲述者")
+            event.pop("to", None)
+            line["source"] = "narration"
+        ordered, events, owners = self.prepare()
+        text = board["director_text"](ordered[0][0], ordered[0][2], events, owners)
+        for line in self.first["lines"]:
+            event = events[line["event"]]
+            label = "[OS]" if event["kind"] == "inner" else "[VO]"
+            self.assertIn(event["speaker"] + label, text)
+            self.assertEqual(text.count(event["text"]), 1)
+        self.first["lines"][1]["source"] = "onscreen"
+        with self.assertRaisesRegex(ValueError, "改动原始声源"):
+            self.prepare()
+
     def test_voice_only_silent_and_variants(self):
         self.script["characters"]["报时"] = {"identity": "广播", "kind": "voice"}
         self.script["scenes"][0]["events"][1].update(speaker="报时", kind="device")

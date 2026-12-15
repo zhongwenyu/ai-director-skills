@@ -85,6 +85,22 @@ class Comparisons(unittest.TestCase):
                 self.assertEqual(row[0], expected)
                 self.assertIn(f"【{group} · {expected}】", METHOD["lookup"](query, 1))
 
+    def test_dialogue_register_and_private_speech(self):
+        for query, expected in [
+            ("对白不自然", "口语化"), ("人物混声", "人物口吻"),
+            ("角色说话都一样", "人物口吻"), ("几个角色的口吻很像同一个人", "人物口吻"),
+            ("分不清谁在说话", "人物口吻"),
+            ("对白真人化", "口语化"), ("小说腔", "口语化"), ("不像真人说话", "口语化"),
+            ("熟人互报背景", "口语化"), ("心里话像小说", "心声与旁白"),
+            ("内心独白像小说", "心声与旁白"), ("心声像旁白", "心声与旁白"),
+            ("旁白生硬", "心声与旁白"), ("旁白太多", "叙述外化"),
+        ]:
+            with self.subTest(query=query):
+                self.assertEqual(next(METHOD["search"](query))[1][0], expected)
+        methods = [row[0] for _, row in METHOD["search"]("对白和心里话不像真人说话")]
+        self.assertIn("口语化", methods)
+        self.assertIn("心声与旁白", methods)
+
     def test_scope(self):
         cases = METHOD["lookup_cases"]
         self.assertIn("视线关系", cases("怎么表现目光错开"))

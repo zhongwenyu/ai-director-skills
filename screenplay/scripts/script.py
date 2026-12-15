@@ -71,6 +71,25 @@ def render(title, ids, events, owners):
     return "\n\n".join(rows) + "\n"
 
 
+def blind_dialogue(events, owners):
+    """按正文顺序保留所有发声原文和声源区别，隐藏版本及表演提示。"""
+    aliases = {}
+    rows = []
+    current = None
+    scene_no = 0
+    for eid, event in events.items():
+        if "speaker" not in event:
+            continue
+        scene = owners[eid]["id"]
+        if scene != current:
+            current = scene
+            scene_no += 1
+            rows.append(f"【片段 {scene_no}】")
+        alias = aliases.setdefault(event["speaker"], len(aliases) + 1)
+        rows.append(f'声音{alias}{LABELS[event["kind"]]}：{event["text"]}')
+    return "\n".join(rows) + "\n" if rows else ""
+
+
 def save_outputs(files, inputs):
     """Check the entire batch before writing. Preserve edits to previous exports."""
     inputs = {p.resolve() for p in inputs}
@@ -89,11 +108,16 @@ def save_outputs(files, inputs):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("screenplay", type=Path)
-    parser.add_argument("--out", type=Path, help="写出可读的 Markdown 剧本")
+    parser.add_argument("--out", type=Path, help="写出阅读稿或盲读稿")
+    parser.add_argument("--blind-dialogue", action="store_true",
+                        help="仅供盲读的发声原文，隐藏人物标签、动作、场景说明和表演提示")
     args = parser.parse_args()
     script = read_json(args.screenplay)
     events, owners = index_script(script)
-    body = render(script["title"], events, events, owners)
+    if args.blind_dialogue:
+        body = blind_dialogue(events, owners)
+    else:
+        body = render(script["title"], events, events, owners)
     if args.out:
         save_outputs({args.out: body}, [args.screenplay])
     else:

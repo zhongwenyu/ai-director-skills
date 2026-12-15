@@ -126,6 +126,19 @@ class OriginTests(unittest.TestCase):
             "1 0s signals[1]「全程」", "1 0s choreography[0]「肩不动」", "1 1.3s lines[0]「motionless」"])
         self.assertEqual(before, self.plan)
 
+    def test_review_catches_disguised_posture_holds_without_blocking(self):
+        first, second = self.plan["shots"][0]["beats"][:2]
+        first["signals"][1]["cue"] = "稳扎不退步，手臂一直悬停在胸前。"
+        second["lines"][0]["delivery"] = {"sync": "手悬停直到说完才放下"}
+        self.assertEqual(context["check"](self.plan), [])
+        notes = list(context["performance_review"](self.plan))
+        self.assertEqual(len(notes), 2)
+        self.assertIn("稳扎不退", notes[0])
+        self.assertIn("悬停直到说完", notes[1])
+        pe = render(self.plan)
+        self.assertIn("入镜、动作、出镜交代本镜叙事锚点与交接边界", pe)
+        self.assertIn("拍内动作按因果先后连贯推进", pe)
+
     def test_advice_never_changes_export_or_exit_status(self):
         first = self.plan["shots"][0]["beats"][0]
         first["signals"][1]["cue"] = "上身不动。"

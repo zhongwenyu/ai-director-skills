@@ -73,6 +73,18 @@ class Comparisons(unittest.TestCase):
             with self.subTest(query=query):
                 self.assertEqual(next(METHOD["search"](query))[1][0], expected)
 
+    def test_pacing_keeps_distinct_causes(self):
+        for query, expected in [
+            ("进正戏太慢", "入场时机"), ("开头铺垫太长", "入场时机"),
+            ("对白太长", "对话取舍"), ("人物来回空转", "对话取舍"),
+            ("台词太密", "对话取舍"), ("对话太少", "对话推进"),
+            ("剧情拖沓", "情节压缩"), ("节奏太快", "余韵"),
+        ]:
+            with self.subTest(query=query):
+                group, row = next(METHOD["search"](query))
+                self.assertEqual(row[0], expected)
+                self.assertIn(f"【{group} · {expected}】", METHOD["lookup"](query, 1))
+
     def test_scope(self):
         cases = METHOD["lookup_cases"]
         self.assertIn("视线关系", cases("怎么表现目光错开"))

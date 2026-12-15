@@ -2,6 +2,7 @@
 import argparse
 import json
 import re
+import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
@@ -105,7 +106,7 @@ FIELDS = {"scene": "场景", "transition": "转场", "frame": "构图", "camera"
           "light": "光线", "sound": "声场"}
 
 
-def render_pe(plan, production=None):
+def render_pe(plan, production=None, *, mark_actions=True):
     """Only the executable layer is handed to the second session."""
     def seconds(item):
         return "–".join(map(str, item["window"])) + " 秒"
@@ -113,8 +114,16 @@ def render_pe(plan, production=None):
     def details(item):
         return "，".join(f"{k}={v}" for k, v in item.items())
 
+    def origin(item):
+        if not mark_actions:
+            return ""
+        return {"keep": "〔原定〕", "enhance": "〔演法〕"}[item["action"]]
+
     locks = plan["locks"]
     rows = [f'{plan["group"]}　{locks["duration"]} 秒　{locks["aspectRatio"]}', '风格　' + locks["style"]]
+    if mark_actions:
+        rows.append("编译说明　〔原定〕沿用原要求。〔演法〕保留互动和效果，动作幅度与衔接可自然变化。"
+                    "交接姿态只约束落点，明定的持续状态照原时段执行。台词标记只指演法，保留原句、说话人、时窗和声源。标记不入画、不发声。")
     for key, label in (("invariants", "连续性"), ("prohibitions", "限制")):
         rows.extend(label + "　" + v for v in locks.get(key, []))
     for key, label in (("blackIntervals", "后期黑屏"), ("muteIntervals", "后期静音")):
@@ -127,16 +136,16 @@ def render_pe(plan, production=None):
         for beat in shot["beats"]:
             rows.append(f'{seconds(beat)}　{beat["trigger"]} → {beat["focus"]}')
             for cue in beat.get("signals", []):
-                rows.append(f'  {cue["subject"]}（{cue["dimension"]}）{cue["cue"]}')
+                rows.append(f'  {origin(cue)}{cue["subject"]}（{cue["dimension"]}）{cue["cue"]}')
             for kind, label in (("choreography", "动作编排"), ("vfx", "特效")):
                 for event in beat.get(kind, []):
                     fields = {k: " → ".join(v) if isinstance(v, list) else v for k, v in event.items()
                               if k not in ("action", "why", "evidence")}
-                    rows.append("  " + label + "　" + details(fields))
+                    rows.append("  " + origin(event) + label + "　" + details(fields))
             for line in beat.get("lines", []):
                 who = line["speaker"] + (" → " + line["to"] if "to" in line else "")
                 rows.append(f'  {seconds(line)}　{line["source"]}/{line["route"]} [{line["language"]}] '
-                            f'{who}：“{line["text"]}”　{details(line["delivery"])}')
+                            f'{who}：“{line["text"]}”　{origin(line)}{details(line["delivery"])}')
     return "\n".join(rows)
 
 
@@ -204,7 +213,7 @@ def compare_studio(plan, data):
         errors.append("子镜或切点不符")
     errors.extend(compare_fields(plan, dict(shots=shots, invariants=notes)))
     for src, shot in zip(shots, plan["shots"]):
-        body = render_pe(dict(plan, shots=[shot])).split("\n\n", 1)[1]
+        body = render_pe(dict(plan, shots=[shot]), mark_actions=False).split("\n\n", 1)[1]
         for event in src.get("events", []):
             if event not in body:
                 errors.append(shot["id"] + " 缺少音效、画面文字或叠话")
@@ -227,11 +236,50 @@ def compare_studio(plan, data):
     for track in production.get("voiceTracks", []):
         if not any(l["text"] == track["text"] for l in lines):
             errors.append("独立音轨原句缺失")
-    body = render_pe(plan)
+    body = render_pe(plan, mark_actions=False)
     for item in production.get("sourceCoverage", []):
         if item.get("mode") == "prompt" and item["sourceText"] not in body:
             errors.append("未覆盖制作计划中的原文约束 " + item["sourceText"])
     return errors
+
+
+# A prompt for the director's judgement, never a reason to reject or rewrite a beat.
+PERFORMANCE = {
+    "gaze", "face", "breath", "head", "posture", "gesture", "locomotion",
+    "contact", "blocking", "reaction", "ensemble", "vocal",
+}
+MOTION_LIMIT = re.compile(
+    r"(?:一动|纹丝|保持|身体|躯干|四肢|五官|下巴|下颌|姿势|姿态|[身脸肩腰头颈手足脚腿臂肘])不动|"
+    r"静止|僵住|锁死|只许|只能|仅限|"
+    r"(?:只|仅)(?=动|转|靠|让|用|允许|能|活动)|(?:禁止|不许|不准|(?<!舍)不得)(?=动|转|移|眨|抬|低|松|笑)|"
+    r"(?:始终|全程|从头到尾)(?=定住|固定|维持|保持原|紧闭)|(?:保持|维持)[^。；，]{0,12}(?:不变|[到至]切)|"
+    r"\b(?:motionless|immobile|unmoving|unblinking|only moves?|perfectly still)\b", re.I
+)
+
+
+def performance_review(plan):
+    """Locate optional choices worth reading against the board. Ignore quoted dialogue."""
+    for shot in plan["shots"]:
+        for beat in shot["beats"]:
+            for kind in ("signals", "choreography", "lines"):
+                for index, item in enumerate(beat.get(kind, [])):
+                    if item["action"] != "enhance":
+                        continue
+                    if kind == "signals":
+                        if item["dimension"] not in PERFORMANCE:
+                            continue
+                        values = [item["cue"]]
+                    elif kind == "lines":
+                        values = item["delivery"].values()
+                    else:
+                        values = [v for k, v in item.items() if k not in ("subject", "evidence", "why", "action")]
+                    for value in values:
+                        text = " ".join(value) if isinstance(value, list) else value
+                        match = MOTION_LIMIT.search(text)
+                        if match:
+                            start = item.get("window", beat["window"])[0]
+                            yield f'{shot["id"]} {start}s {kind}[{index}]「{match[0]}」'
+                            break
 
 
 if __name__ == "__main__":
@@ -254,4 +302,9 @@ if __name__ == "__main__":
         raise SystemExit(f"请核对方案和输入文件 {exc}")
     if errors:
         raise SystemExit("\n".join(errors))
+    if args.pe:
+        notes = list(performance_review(plan))
+        if notes:
+            print("演法复核（仅供判断）　" + "、".join(notes) +
+                  "。请对照原分镜，检查限制对象和时段。保留有依据的静止与禁令，放开无必要的限制。", file=sys.stderr)
     print(render_pe(plan, studio.get("plan")) if args.pe else "结构、来源键与时间范围检查通过" + ("，已核对分镜时窗和原句" if args.input else ""))

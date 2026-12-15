@@ -39,6 +39,24 @@ class OriginTests(unittest.TestCase):
         self.assertEqual(unmarked.replace("〔原定〕", "").replace("〔演法〕", ""),
                          render(self.plan, mark_actions=False))
 
+    def test_delivery_survives_without_extending_speech_to_the_beat_end(self):
+        beat = self.plan["shots"][0]["beats"][1]
+        line = beat["lines"][0]
+        self.assertLess(line["window"][1], beat["window"][1])
+        for delivery in ({"pause": "句中略停"},
+                         {"pace": "前缓后快", "stress": "你", "ending": "落音干脆",
+                          "sync": "学徒听到重音才抬眼"}):
+            with self.subTest(delivery=delivery):
+                line["delivery"] = delivery
+                self.assertEqual(context["check"](self.plan), [])
+                pe = render(self.plan)
+                row, = (r for r in pe.splitlines() if "onscreen/sync" in r)
+                self.assertIn("1–2.2 秒", row)
+                self.assertIn("1–4 秒", pe)
+                self.assertIn(line["text"], row)
+                self.assertEqual(row.split("〔演法〕", 1)[1],
+                                 "，".join(f"{k}={v}" for k, v in delivery.items()))
+
     def test_only_decision_changed(self):
         original = render(self.plan)
         line = next(line for shot in self.plan["shots"] for beat in shot["beats"]

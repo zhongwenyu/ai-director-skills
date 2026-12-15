@@ -122,8 +122,9 @@ def render_pe(plan, production=None, *, mark_actions=True):
     locks = plan["locks"]
     rows = [f'{plan["group"]}　{locks["duration"]} 秒　{locks["aspectRatio"]}', '风格　' + locks["style"]]
     if mark_actions:
-        rows.append("编译说明　〔原定〕沿用原要求。〔演法〕保留互动和效果，动作幅度与衔接可自然变化。"
-                    "交接姿态只约束落点，明定的持续状态照原时段执行。台词标记只指演法，保留原句、说话人、时窗和声源。标记不入画、不发声。")
+        rows.append("编译说明　〔原定〕沿用原要求。〔演法〕保留具体互动、语气转折和节奏，幅度与衔接可自然调整。"
+                    "拍内动作按触发先后变化，局部状态不默认持续整拍。交接姿态只约束落点，明定的持续状态照原时段执行。"
+                    "台词标记只指演法，保留原句、说话人、时窗和声源。标记不入画、不发声。")
     for key, label in (("invariants", "连续性"), ("prohibitions", "限制")):
         rows.extend(label + "　" + v for v in locks.get(key, []))
     for key, label in (("blackIntervals", "后期黑屏"), ("muteIntervals", "后期静音")):

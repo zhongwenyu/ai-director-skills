@@ -7,7 +7,7 @@
 | 顺序 | 使用入口 | 拿到什么 |
 |---|---|---|
 | 按需 | [character-profile · 人物设定](character-profile/SKILL.md) | 按戏份提炼可跨场景复用的人物短文，保留作者自由文本 |
-| 1 | [screenplay · 小说转剧本](screenplay/SKILL.md) | 可读全剧本、口语化对白、动作、内心与旁白、关键表演意图 |
+| 1 | [screenplay · 小说转剧本](screenplay/SKILL.md) | 围绕核心体验增删和重组剧情，交付连续剧本、声源和关键表演意图。忠实整理沿用原稿 |
 | 2 | [storyboard · 分集与分镜](storyboard/SKILL.md) | 分集正文、逐镜导演稿、声画时窗、生成组与资产需求 |
 | 2、4 | [camera-director · 摄影设计](camera-director/SKILL.md) | 分镜时设计拍法，分镜锁定后细化同步。96 张原型中有 86 张单镜卡和 10 张组接卡 |
 | 3 | [制作交接](storyboard/references/format.md#四分镜通过后的制作顺序) | 在工作台核对并制作人物、造型、场景、道具图和音色。区分只发声与只出镜 |

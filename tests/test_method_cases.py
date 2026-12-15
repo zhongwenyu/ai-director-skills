@@ -51,6 +51,17 @@ class Comparisons(unittest.TestCase):
                 self.assertEqual(next(METHOD["search"](problem))[1][0], method)
                 self.assertIn(method, METHOD["lookup_cases"](problem))
 
+    def test_rewriting_and_pacing_are_distinct(self):
+        for query, expected in [
+            ("开篇不吸引人", "核心体验"), ("卖点太晚", "核心体验"),
+            ("照搬小说", "剧情再造"), ("情节只有转述", "剧情再造"),
+            ("剧情拖沓", "情节压缩"), ("情绪没有落点", "情绪释放"),
+        ]:
+            with self.subTest(query=query):
+                group, row = next(METHOD["search"](query))
+                self.assertEqual(row[0], expected)
+                self.assertIn(f"【{group} · {expected}】", METHOD["lookup"](query))
+
     def test_scope(self):
         cases = METHOD["lookup_cases"]
         self.assertIn("视线关系", cases("怎么表现目光错开"))

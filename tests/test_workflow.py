@@ -55,6 +55,29 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(len(needs["images"]), 4)
         self.assertFalse(needs["missingBoards"])
 
+    def test_new_event_order_is_authoritative_for_adapted_scripts(self):
+        scene = self.script["scenes"][0]
+        self.script["revision"] = "draft-rewrite"
+        scene["origin"] = "改编原创，承接前场误解"
+        events = scene["events"]
+        events.pop(1)  # 本版删去原先的心声
+        events.insert(1, {
+            "id": "R21", "kind": "action", "text": "罗青往旁边让了让。",
+            "performance": {"role": "罗青", "audience": "门口留出了两个人并排的位置。"},
+        })
+        idx, owners = board["index_script"](self.script)
+        split = board["split_episodes"]
+        with self.assertRaisesRegex(ValueError, "版本不一致"):
+            split(self.script, self.plan, idx)
+        self.plan["scriptRevision"] = self.script["revision"]
+        episode = split(self.script, self.plan, idx)["EP001"]
+        self.assertEqual(episode, ["E01", "R21", "E03", "E04", "E05"])
+        body = board["render"](self.script["title"], episode, idx, owners)
+        self.assertNotIn("[OS]", body)
+        self.assertNotIn(scene["origin"], body)
+        self.assertNotIn(idx["R21"]["performance"]["audience"], body)
+        self.assertLess(body.index(idx["R21"]["text"]), body.index(idx["E03"]["text"]))
+
     def test_voice_only_silent_and_variants(self):
         self.script["characters"]["报时"] = {"identity": "广播", "kind": "voice"}
         self.script["scenes"][0]["events"][1].update(speaker="报时", kind="device")

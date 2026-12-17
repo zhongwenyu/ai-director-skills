@@ -35,8 +35,10 @@ description: 调度 AI 导演工作台的短剧制作。用于把创意或小说
 | 分集、分镜、运镜 | 用 [storyboard](../storyboard/SKILL.md) 先分集，再按集拆组，配合 [camera-director](../camera-director/SKILL.md) 进行构图和调度 | 每集正文可单独回读；每组有原稿、切点、台词时窗、画面与声音需求 |
 | 提取或生成资产 | 按实际出镜、发声需求去重，先关联已有素材，再补指定图像、声音 | 只提取时交付需求表；要求生成时核对真实媒体、版本和绑定 |
 | 独立设计角色互动、跨组表演 | 按[表演导演的接入方式](references/h3.md)让独立会话在逐组 PE 前排演连续分镜 | 原排演稿、组号与接镜核对、各组读取记录 |
+| 统筹整套武打与特效动作戏 | 用 [action-vfx-director](../action-vfx-director/SKILL.md) 规划多组短镜快切、打击感、炫目动效与空间账本，输出 `action-vfx.md` 供分镜/PE 共用 | `action-vfx.md`、四面空间与破坏账本、组间动势衔接 |
 | 做 PE、编译 H3、查调用记录 | 进入[双沙箱操作](references/h3.md)。线上用工作台调度 [h3-context](../h3-context/SKILL.md) 和 H3 编译技能 | 两条独立会话、同一任务。原稿只进 Context，提示词沙箱只收完整 PE、素材清单和生成参数 |
 | 生成分镜视频、合并、交付 | 先审查文字和实际参考，再按授权执行[素材与成片操作](references/media.md) | 镜头可解码、音轨关联正确，整集来源匹配，交付文件可访问 |
+| 整套动作戏剪辑与打击感强化 | 用 [action-edit](../action-edit/SKILL.md) 审看整套原片并输出 `edit-plan.json`，以确定性剪辑脚本产出成片（保留未剪原片合集作对照） | `edit-plan.json`、原片合集与剪辑成片双版、全片审看记录 |
 | 查进度、停止、失败续做 | 只查目标任务，定位实际执行层和最后一个有效产物 | 区分排队、执行、文件存在、技术验证、人工审阅和已交付 |
 
 具体操作按需读[剧本、分集与分镜交接](references/authoring.md)、[资产与成片](references/media.md)。用户明确使用 `/workflows`、`dramaId` 或编号流程时，改读[25 个流程及产物](references/workflows.md)。工作台的阶段式自动流水线另见[工作台操作](references/studio.md)。

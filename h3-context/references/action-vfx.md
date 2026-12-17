@@ -17,16 +17,18 @@
 
 仅在动作本身承担叙事且需要多阶段运动、复杂空间关系或精确配合时使用。武打、舞蹈、竞技均可适用。基础字段已能说清的跑动、起身、递接、日常手势直接用原有维度。
 
-- phases 只列本拍可见的阶段，承接上拍姿态，结束位置交给下拍。动作中途切镜时不要提前收势。
-- motionStyle 从既有人物运动特点、体力和世界规则取值。balance、coordination 交代支撑、重心和身体协调。trajectory、speedCurve 描述路径和速度变化。
-- 多人同框时选 spacing、timing、silhouette 说明间距、错时和轮廓可读性。followThrough、recovery 交代余动与恢复。后续普通文戏里的呼吸和疲劳用基础字段。
+- **补齐发力骨架，拒绝关节微操**：用精炼有力的动势描述写清“蓄力/起势 → 爆发挥击与速度反差 → 命中点与对手受力形变/击飞 → 顺势跟进”，**不要**把一招拆成逐关节角度清单（如肩、肘、腕、膝各自锁定位置）或僵硬站桩收势，让视频模型的自然人体动力学发挥出来。
+- phases 只列本拍可见的 1–2 个核心阶段，承接上拍动势，动作进行中切镜时直接保持动势交接，**禁止提前停住摆造型等切镜**。
+- motionStyle、speedCurve 重点写清**快慢反差**（例如“短促下沉蓄力 → 鞭甩式疾速爆发”），避免匀速平推。
+- 多人同框时选 spacing、timing、silhouette 说明谁是当前焦平面主交锋与空间朝向；命中瞬间若需镜头冲击反馈，同步配合 `signals` 里的 `camera` 短促震镜与 `foley` 瞬态重击声。
 
 ## vfx
 
 特效需有本拍实际表现。普通窗光、雨雾、衣摆、实景烟气等按 light、atmosphere、appearance 描述。人物说起能力或比喻性的“眼里冒火”不产生视觉效果。
 
-- phase 只写当前阶段，如初现、持续、变化、衰减或残留。appearance 沿用既定形态、材质、色彩和亮度。世界规则及跨镜不变量复用 locks.invariants，来源记入 locks.basis。
-- 按取景选 origin、scale、layers、motion、particles，交代来源、相对尺寸、前后层次、运动与拖尾。没有粒子就省略。
-- 按实际作用选 lightResponse、materialResponse、atmosphereResponse、occlusion、residue，交代照明、材质、空气、遮挡和留存。效果在画外且只有反光可见时，用基础 light 表达即可。
+- **放开炫目层次与冲击反馈，不糊主脸**：只要符合世界观与画风，鼓励写出高辨识度、有爽感的动效层次——沿招式弧线拖出的高速能量光带/残影、命中瞬间的瞬间闪爆与定向冲击波、沿力道飞溅的碎屑/火花/尘浪及强光环境交互，**不必**过度自我阉割成看不清的微弱薄雾；底线是动效随招式方向爆发并清透衰减，不遮挡人物面容与核心接触点。
+- phase 只写当前阶段，如聚能、挥击拖尾、命中闪爆、冲击扩散或快速消散。appearance 沿用既定形态、材质、色彩和亮度。世界规则及跨镜不变量复用 locks.invariants，来源记入 locks.basis。
+- 按取景选 origin、scale、layers、motion、particles，交代来源、相对尺寸、前后层次、运动方向与拖尾飞溅。没有粒子就省略。
+- 按实际作用选 lightResponse、materialResponse、atmosphereResponse、occlusion、residue，交代瞬时闪光照明、受击材质崩裂/凹陷、气流掀衣和残留结果。效果在画外且只有反光可见时，用基础 light 表达即可。
 
 摄影和声音共用现有 signals。camera、framing、rhythm 记录跟随对象、视差、焦点、速度变化与落幅。foley、ambience、silence 记录对应声源、方位、进入与衰减。只保留符合原镜头设计且能辨识的部分。

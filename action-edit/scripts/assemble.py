@@ -128,6 +128,53 @@ def apply_flash(frame: np.ndarray, alpha: float, tint: tuple[int, int, int]) -> 
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
+def apply_impact_frame(frame: np.ndarray, style: str, offset: int, alpha: float, tint: tuple[int, int, int]) -> np.ndarray:
+    if style == "none" and alpha <= 1e-4:
+        return frame
+    if style == "bw_contrast":
+        if offset == 0:
+            # 1 frame crisp high-contrast monochrome silhouette impact frame
+            luma = (0.299 * frame[:, :, 0] + 0.587 * frame[:, :, 1] + 0.114 * frame[:, :, 2]).astype(np.float32)
+            p45, p78 = np.percentile(luma, [45, 78])
+            bw = np.clip((luma - p45) / max(12.0, p78 - p45), 0.0, 1.0)
+            bw = np.where(bw > 0.55, 255.0, bw * 60.0)
+            return np.stack([bw, bw, bw], axis=2).astype(np.uint8)
+        if offset == 1:
+            return apply_flash(frame, max(alpha, 0.30), tint)
+        return frame
+    if style == "red_bw_anime":
+        if offset == 0:
+            luma = (0.299 * frame[:, :, 0] + 0.587 * frame[:, :, 1] + 0.114 * frame[:, :, 2]).astype(np.float32)
+            p40, p80 = np.percentile(luma, [40, 80])
+            norm = np.clip((luma - p40) / max(12.0, p80 - p40), 0.0, 1.0)
+            out = np.zeros_like(frame, dtype=np.float32)
+            # Deep black shadows, crimson mid-highs, stark white highlights
+            out[:, :, 0] = np.where(norm > 0.78, 255.0, np.where(norm > 0.35, 225.0, 10.0))
+            out[:, :, 1] = np.where(norm > 0.78, 255.0, 12.0)
+            out[:, :, 2] = np.where(norm > 0.78, 255.0, 18.0)
+            return out.astype(np.uint8)
+        if offset == 1:
+            return apply_flash(frame, max(alpha, 0.32), tint)
+        return frame
+    # Default / cinematic_flash: tasteful highlight lift + slight contrast punch
+    if offset < 2 and alpha > 1e-4:
+        f_alpha = alpha * (1.0 if offset == 0 else 0.42)
+        return apply_flash(frame, f_alpha, tint)
+    return frame
+
+
+def synth_whoosh_lead(strength: float, sr: int = AUDIO_SR) -> np.ndarray:
+    """Short rising air-whip transient placed right before impact (layer 1 of 3-layer impact audio)."""
+    dur = 0.12
+    n = int(round(dur * sr))
+    t = np.linspace(0.0, dur, n, endpoint=False, dtype=np.float32)
+    env = (t / dur) ** 2.2 * np.exp(-np.maximum(0.0, t - dur * 0.88) / 0.015)
+    # Deterministic broadband-like frequency sweep (260Hz -> 1450Hz)
+    sweep = np.sin(2.0 * np.pi * (260.0 * t + 5000.0 * t * t) + 1.8 * np.sin(2.0 * np.pi * 890.0 * t))
+    wave = sweep * env * (0.16 * strength)
+    return np.stack([wave, wave], axis=1).astype(np.float32)
+
+
 def synth_sub_punch(strength: float, sr: int = AUDIO_SR) -> np.ndarray:
     dur = 0.16
     n = int(round(dur * sr))
@@ -238,15 +285,16 @@ def render_clip(clip: dict, base_dir: Path, width: int, height: int, fps: int) -
         zoom_peak = float(imp.get("punchZoom", 1.0))
         zoom_frames = max(4, int(round(0.24 * fps)))
         flash_max = float(imp.get("flashIntensity", 0.0))
+        impact_style = imp.get("impactFrameStyle", "cinematic_flash" if flash_max > 0.005 else "none")
         flash_tint = tuple(imp.get("flashTint", [235, 248, 255]))
         sub_strength = float(imp.get("subPunch", 0.0))
+        whoosh_strength = float(imp.get("whooshLead", 0.0))
 
         span = max(shake_frames, zoom_frames, 3)
         for offset in range(span):
             fi = hit_f + offset
             if fi >= total_f:
                 break
-            prog = offset / max(1, span)
             dx = dy = 0.0
             if shake_amp > 0 and offset < shake_frames:
                 decay = math.exp(-3.2 * offset / max(1, shake_frames))
@@ -259,9 +307,16 @@ def render_clip(clip: dict, base_dir: Path, width: int, height: int, fps: int) -
                 z_decay = math.exp(-3.5 * offset / max(1, zoom_frames))
                 zoom = 1.0 + (zoom_peak - 1.0) * z_decay
             out_frames[fi] = apply_crop_zoom_shake(out_frames[fi], zoom, dx, dy)
-            if flash_max > 0.005 and offset < 2:
-                f_alpha = flash_max * (1.0 if offset == 0 else 0.42)
-                out_frames[fi] = apply_flash(out_frames[fi], f_alpha, flash_tint)
+            if impact_style != "none" or flash_max > 0.005:
+                out_frames[fi] = apply_impact_frame(out_frames[fi], impact_style, offset, flash_max, flash_tint)
+
+        if whoosh_strength > 0.01:
+            whoosh = synth_whoosh_lead(whoosh_strength, AUDIO_SR)
+            hit_s = int(round(hit_f / fps * AUDIO_SR))
+            w_start = max(0, hit_s - len(whoosh))
+            w_slice = whoosh[len(whoosh) - (hit_s - w_start) :]
+            if len(w_slice):
+                clip_audio[w_start:hit_s] += w_slice
 
         if sub_strength > 0.01:
             punch = synth_sub_punch(sub_strength, AUDIO_SR)

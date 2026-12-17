@@ -72,6 +72,7 @@
         "at": {"type": "number", "minimum": 0, "description": "命中在源视频中的精确秒数"},
         "why": {"type": "string", "minLength": 1},
         "hitStopFrames": {"type": "integer", "minimum": 0, "maximum": 3},
+        "impactFrameStyle": {"enum": ["none", "cinematic_flash", "bw_contrast", "red_bw_anime"]},
         "shake": {"enum": ["none", "light", "medium", "heavy"]},
         "shakeDuration": {"type": "number", "minimum": 0.08, "maximum": 0.4},
         "punchZoom": {"type": "number", "minimum": 1.0, "maximum": 1.12},
@@ -82,7 +83,8 @@
           "maxItems": 3,
           "items": {"type": "integer", "minimum": 0, "maximum": 255}
         },
-        "subPunch": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+        "subPunch": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "whooshLead": {"type": "number", "minimum": 0.0, "maximum": 1.0}
       }
     }
   }

@@ -71,9 +71,11 @@ class ActionEditTests(unittest.TestCase):
                                 "at": 0.8,
                                 "why": "测试重击",
                                 "hitStopFrames": 2,
+                                "impactFrameStyle": "cinematic_flash",
                                 "shake": "medium",
                                 "punchZoom": 1.06,
                                 "flashIntensity": 0.25,
+                                "whooshLead": 0.5,
                                 "subPunch": 0.6,
                             }
                         ],
@@ -83,7 +85,7 @@ class ActionEditTests(unittest.TestCase):
                         "source": str(c2),
                         "audioCrossfadeIn": 0.1,
                         "segments": [{"start": 0.0, "end": 2.0, "speed": 0.9, "hasDialogue": False}],
-                        "impacts": [{"at": 1.0, "why": "测试终击", "shake": "heavy", "punchZoom": 1.08, "subPunch": 0.7}],
+                        "impacts": [{"at": 1.0, "why": "测试终击", "impactFrameStyle": "bw_contrast", "shake": "heavy", "punchZoom": 1.08, "whooshLead": 0.6, "subPunch": 0.7}],
                     },
                 ],
             }

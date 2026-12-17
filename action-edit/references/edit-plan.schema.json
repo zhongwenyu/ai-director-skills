@@ -84,7 +84,16 @@
           "items": {"type": "integer", "minimum": 0, "maximum": 255}
         },
         "subPunch": {"type": "number", "minimum": 0.0, "maximum": 1.0},
-        "whooshLead": {"type": "number", "minimum": 0.0, "maximum": 1.0}
+        "whooshLead": {"type": "number", "minimum": 0.0, "maximum": 1.0},
+        "preImpactDip": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "终结必杀技命中前的极短声场抽空蓄压包络（平滑压低背景音后再释放冲击）",
+          "properties": {
+            "duration": {"type": "number", "minimum": 0.08, "maximum": 0.4},
+            "gain": {"type": "number", "minimum": 0.05, "maximum": 0.7}
+          }
+        }
       }
     }
   }

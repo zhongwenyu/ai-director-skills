@@ -85,7 +85,19 @@ class ActionEditTests(unittest.TestCase):
                         "source": str(c2),
                         "audioCrossfadeIn": 0.1,
                         "segments": [{"start": 0.0, "end": 2.0, "speed": 0.9, "hasDialogue": False}],
-                        "impacts": [{"at": 1.0, "why": "测试终击", "impactFrameStyle": "bw_contrast", "shake": "heavy", "punchZoom": 1.08, "whooshLead": 0.6, "subPunch": 0.7}],
+                        "impacts": [
+                            {
+                                "at": 1.0,
+                                "why": "测试终击",
+                                "hitStopFrames": 2,
+                                "impactFrameStyle": "bw_contrast",
+                                "shake": "heavy",
+                                "punchZoom": 1.08,
+                                "preImpactDip": {"duration": 0.22, "gain": 0.2},
+                                "whooshLead": 0.6,
+                                "subPunch": 0.85,
+                            }
+                        ],
                     },
                 ],
             }
@@ -99,6 +111,29 @@ class ActionEditTests(unittest.TestCase):
             # 0.8s + 1.0s + 2/24s + 2.22s ~= 4.1s
             self.assertLess(report["editedDuration"], report["rawDuration"] - 1.0)
             subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(out_dir / "edited-final.mp4"), "-f", "null", "-"], check=True)
+
+    def test_pre_impact_dip_ducks_audio_before_hit(self):
+        import numpy as np
+
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            c = d / "tone.mp4"
+            make_synthetic_clip(c, 2.5)
+            base_clip = {"id": "C", "source": str(c), "segments": [{"start": 0.0, "end": 2.0, "speed": 1.0}], "impacts": []}
+            dip_clip = {
+                "id": "C",
+                "source": str(c),
+                "segments": [{"start": 0.0, "end": 2.0, "speed": 1.0}],
+                "impacts": [{"at": 1.0, "why": "必杀蓄压", "preImpactDip": {"duration": 0.24, "gain": 0.2}}],
+            }
+            _, aud_plain = ASSEMBLE["render_clip"](base_clip, d, 320, 180, 24)
+            _, aud_dip = ASSEMBLE["render_clip"](dip_clip, d, 320, 180, 24)
+            sr = ASSEMBLE["AUDIO_SR"]
+            # Check the 100ms right before 1.0s is significantly attenuated
+            win = slice(int(0.88 * sr), int(0.98 * sr))
+            rms_plain = float(np.sqrt(np.mean(aud_plain[win] ** 2)))
+            rms_dip = float(np.sqrt(np.mean(aud_dip[win] ** 2)))
+            self.assertLess(rms_dip, rms_plain * 0.35)
 
 
 if __name__ == "__main__":

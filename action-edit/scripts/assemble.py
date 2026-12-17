@@ -289,6 +289,7 @@ def render_clip(clip: dict, base_dir: Path, width: int, height: int, fps: int) -
         flash_tint = tuple(imp.get("flashTint", [235, 248, 255]))
         sub_strength = float(imp.get("subPunch", 0.0))
         whoosh_strength = float(imp.get("whooshLead", 0.0))
+        pre_dip = imp.get("preImpactDip") or {}
 
         span = max(shake_frames, zoom_frames, 3)
         for offset in range(span):
@@ -310,9 +311,23 @@ def render_clip(clip: dict, base_dir: Path, width: int, height: int, fps: int) -
             if impact_style != "none" or flash_max > 0.005:
                 out_frames[fi] = apply_impact_frame(out_frames[fi], impact_style, offset, flash_max, flash_tint)
 
+        hit_s = int(round(hit_f / fps * AUDIO_SR))
+        if pre_dip:
+            dip_dur = float(pre_dip.get("duration", 0.22))
+            dip_gain = float(pre_dip.get("gain", 0.25))
+            dip_n = int(round(dip_dur * AUDIO_SR))
+            d_start = max(0, hit_s - dip_n)
+            actual_n = hit_s - d_start
+            if actual_n > 16:
+                # Smooth cosine ramp down into brief vacuum then hold tight right up to impact frame
+                ramp_n = max(8, actual_n // 3)
+                env = np.full(actual_n, dip_gain, dtype=np.float32)
+                t_r = np.linspace(0.0, np.pi, ramp_n, dtype=np.float32)
+                env[:ramp_n] = dip_gain + (1.0 - dip_gain) * 0.5 * (1.0 + np.cos(t_r))
+                clip_audio[d_start:hit_s] *= env[:, None]
+
         if whoosh_strength > 0.01:
             whoosh = synth_whoosh_lead(whoosh_strength, AUDIO_SR)
-            hit_s = int(round(hit_f / fps * AUDIO_SR))
             w_start = max(0, hit_s - len(whoosh))
             w_slice = whoosh[len(whoosh) - (hit_s - w_start) :]
             if len(w_slice):
@@ -320,7 +335,7 @@ def render_clip(clip: dict, base_dir: Path, width: int, height: int, fps: int) -
 
         if sub_strength > 0.01:
             punch = synth_sub_punch(sub_strength, AUDIO_SR)
-            start_s = int(round(hit_f / fps * AUDIO_SR))
+            start_s = hit_s
             end_s = min(len(clip_audio), start_s + len(punch))
             if end_s > start_s:
                 clip_audio[start_s:end_s] += punch[: end_s - start_s]

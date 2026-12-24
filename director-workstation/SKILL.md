@@ -34,6 +34,7 @@ description: 调度 AI 导演工作台的短剧制作。用于把创意或小说
 | 小说转剧本 | 用 [screenplay](../screenplay/SKILL.md) 写连续全剧本，处理对白、心理、旁白、声源与可见动作 | 可读正文和结构稿一致，重要事实和说话人可追溯 |
 | 分集、分镜、运镜 | 用 [storyboard](../storyboard/SKILL.md) 先分集，再按集拆组，配合 [camera-director](../camera-director/SKILL.md) 进行构图和调度 | 每集正文可单独回读；每组有原稿、切点、台词时窗、画面与声音需求 |
 | 提取或生成资产 | 按实际出镜、发声需求去重，先关联已有素材，再补指定图像、声音 | 只提取时交付需求表；要求生成时核对真实媒体、版本和绑定 |
+| 按人物查微表情、整理表情提示词 | 用 [micro-expression](../micro-expression/SKILL.md) 对照镜头中各人的反应 | 按人、按拍列出所属分类、编号和短提示词 |
 | 独立设计角色互动、跨组表演 | 按[表演导演的接入方式](references/h3.md)让独立会话在逐组 PE 前排演连续分镜 | 原排演稿、组号与接镜核对、各组读取记录 |
 | 统筹整套武打与特效动作戏 | 用 [action-vfx-director](../action-vfx-director/SKILL.md) 规划多组短镜快切、打击感、炫目动效与空间账本，输出 `action-vfx.md` 供分镜/PE 共用 | `action-vfx.md`、四面空间与破坏账本、组间动势衔接 |
 | 做 PE、编译 H3、查调用记录 | 进入[双沙箱操作](references/h3.md)。线上用工作台调度 [h3-context](../h3-context/SKILL.md) 和 H3 编译技能 | 两条独立会话、同一任务。原稿只进 Context，提示词沙箱只收完整 PE、素材清单和生成参数 |
